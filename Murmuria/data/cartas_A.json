@@ -1,0 +1,288 @@
+{
+  "pasiva": {
+    "id": "pasiva_A",
+    "jugador": "A",
+    "nombre": "Atender el negocio",
+    "texto": "No te decides a tiempo. Te limitas a atender tu negocio.",
+    "categoria": "pasiva",
+    "riesgo": "ninguno",
+    "semana_min": 1,
+    "tipo": "pasiva",
+    "efectos": [
+      {
+        "tipo": "cambiar_dinero",
+        "delta": 15
+      }
+    ]
+  },
+  "cartas": [
+    {
+      "id": "A_susurrar_chismosa",
+      "jugador": "A",
+      "nombre": "Susurrar a la vecina chismosa",
+      "texto": "Le cuentas en secreto a la vecina chismosa el rumor de «{mentira}».",
+      "categoria": "mala",
+      "riesgo": "bajo",
+      "semana_min": 1,
+      "mentira": "@auto",
+      "etiquetas": [
+        "canal_chismosa"
+      ],
+      "efectos": [
+        {
+          "tipo": "sembrar",
+          "a": [
+            "chismosa"
+          ],
+          "fuerza": 50
+        },
+        {
+          "tipo": "cambiar_sospecha",
+          "a": [
+            "chismosa"
+          ],
+          "delta": 4
+        }
+      ]
+    },
+    {
+      "id": "A_pagar_nino",
+      "jugador": "A",
+      "nombre": "Pagar al niño recadero",
+      "texto": "Pagas al niño para que reparta el rumor de «{mentira}» entre los vecinos pequeños.",
+      "categoria": "mala",
+      "riesgo": "bajo",
+      "semana_min": 1,
+      "mentira": "@auto",
+      "etiquetas": [
+        "canal_nino"
+      ],
+      "efectos": [
+        {
+          "tipo": "sembrar",
+          "a": [
+            "nino",
+            "barbero",
+            "clientes"
+          ],
+          "fuerza": 55
+        },
+        {
+          "tipo": "cambiar_dinero",
+          "delta": -25
+        },
+        {
+          "tipo": "cambiar_sospecha",
+          "a": [
+            "nino"
+          ],
+          "delta": 3
+        }
+      ]
+    },
+    {
+      "id": "A_comentar_plaza",
+      "jugador": "A",
+      "nombre": "Comentar «casualmente» en la plaza",
+      "texto": "Sueltas un comentario como al pasar sobre «{mentira}». Llega a mucha gente, pero débil.",
+      "categoria": "mala",
+      "riesgo": "muy bajo",
+      "semana_min": 1,
+      "mentira": "@auto",
+      "etiquetas": [
+        "canal_plaza"
+      ],
+      "efectos": [
+        {
+          "tipo": "sembrar",
+          "a": [
+            "plaza",
+            "clientes"
+          ],
+          "fuerza": 55
+        }
+      ]
+    },
+    {
+      "id": "A_costal_podrido",
+      "jugador": "A",
+      "nombre": "Dejar un costal podrido frente a una tienda",
+      "texto": "Dejas un costal podrido a la vista. La evidencia hace creíble el rumor de «producto en mal estado».",
+      "categoria": "mala",
+      "riesgo": "medio",
+      "semana_min": 1,
+      "mentira": "producto_malo",
+      "etiquetas": [
+        "evidencia"
+      ],
+      "efectos": [
+        {
+          "tipo": "sembrar",
+          "a": [
+            "@comerciantes",
+            "clientes"
+          ],
+          "fuerza": 65
+        },
+        {
+          "tipo": "cambiar_dinero",
+          "delta": -15
+        },
+        {
+          "tipo": "cambiar_sospecha",
+          "a": [
+            "guardia"
+          ],
+          "delta": 5
+        }
+      ]
+    },
+    {
+      "id": "A_carta_proveedor",
+      "jugador": "A",
+      "nombre": "Carta falsa de un proveedor",
+      "texto": "Circula una carta falsa: un proveedor «ya no entrega». Refuerza el rumor de escasez.",
+      "categoria": "mala",
+      "riesgo": "medio",
+      "semana_min": 1,
+      "mentira": "escasez",
+      "etiquetas": [
+        "evidencia"
+      ],
+      "efectos": [
+        {
+          "tipo": "sembrar",
+          "a": [
+            "clientes",
+            "plaza",
+            "@comerciantes"
+          ],
+          "fuerza": 60
+        },
+        {
+          "tipo": "cambiar_dinero",
+          "delta": -20
+        },
+        {
+          "tipo": "cambiar_sospecha",
+          "a": [
+            "@comerciantes"
+          ],
+          "delta": 4
+        }
+      ]
+    },
+    {
+      "id": "A_hablar_boticario",
+      "jugador": "A",
+      "nombre": "Hablarle al boticario",
+      "texto": "El boticario es respetado: si repite «{mentira}», lo creerán sus clientes.",
+      "categoria": "mala",
+      "riesgo": "medio",
+      "semana_min": 2,
+      "mentira": "@auto",
+      "etiquetas": [
+        "canal_boticario"
+      ],
+      "efectos": [
+        {
+          "tipo": "sembrar",
+          "a": [
+            "boticario"
+          ],
+          "fuerza": 70
+        },
+        {
+          "tipo": "cambiar_sospecha",
+          "a": [
+            "boticario"
+          ],
+          "delta": 5
+        }
+      ]
+    },
+    {
+      "id": "A_bajar_precios",
+      "jugador": "A",
+      "nombre": "Bajar precios para ahogar",
+      "texto": "Vendes por debajo de tu costo. Los pequeños sufren, pero tú también.",
+      "categoria": "mala",
+      "riesgo": "bajo",
+      "semana_min": 3,
+      "efectos": [
+        {
+          "tipo": "cambiar_clientela",
+          "delta": -0.05
+        },
+        {
+          "tipo": "cambiar_dinero",
+          "delta": -60
+        }
+      ]
+    },
+    {
+      "id": "A_invitar_boticario",
+      "jugador": "A",
+      "nombre": "Invitar al boticario a un café",
+      "texto": "Un café, una charla amable. Ganas el favor del boticario.",
+      "categoria": "neutra",
+      "riesgo": "ninguno",
+      "semana_min": 2,
+      "efectos": [
+        {
+          "tipo": "cambiar_favor",
+          "a": [
+            "boticario"
+          ],
+          "delta": 1
+        },
+        {
+          "tipo": "cambiar_dinero",
+          "delta": -15
+        }
+      ]
+    },
+    {
+      "id": "A_oferta",
+      "jugador": "A",
+      "nombre": "Hacer una oferta y regalar muestras",
+      "texto": "Regalas muestras en la plaza. La gente te recuerda con simpatía.",
+      "categoria": "neutra",
+      "riesgo": "ninguno",
+      "semana_min": 2,
+      "efectos": [
+        {
+          "tipo": "cambiar_confianza_A",
+          "a": [
+            "clientes",
+            "plaza"
+          ],
+          "delta": 8
+        },
+        {
+          "tipo": "cambiar_dinero",
+          "delta": -30
+        }
+      ]
+    },
+    {
+      "id": "A_comprar_stock",
+      "jugador": "A",
+      "nombre": "Comprar stock en secreto",
+      "texto": "Compras mercadería en cantidad. Tendrás más para vender si falta (y el stock puede malograrse).",
+      "categoria": "neutra",
+      "riesgo": "medio",
+      "semana_min": 2,
+      "efectos": [
+        {
+          "tipo": "cambiar_dinero",
+          "delta": -80
+        },
+        {
+          "tipo": "cambiar_stock",
+          "delta": 40
+        }
+      ]
+    }
+  ]
+}

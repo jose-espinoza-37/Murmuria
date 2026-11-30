@@ -1,0 +1,38 @@
+[
+  {
+    "id": "producto_malo",
+    "nombre": "producto en mal estado",
+    "textos": [
+      "Dicen que en el mercado venden comida ya pasada.",
+      "Cuentan que la mezclan con la buena para que nadie lo note.",
+      "Ya enfermó a una familia entera y entre todos lo están tapando."
+    ],
+    "etiquetas": ["producto", "higiene"],
+    "dano_clientela": 0.12,
+    "efecto_secundario": "Los clientes desconfían de toda la comida del mercado, incluido A (Fase 5.3)"
+  },
+  {
+    "id": "escasez",
+    "nombre": "escasez",
+    "textos": [
+      "Se comenta que pronto va a faltar mercadería.",
+      "Dicen que los proveedores ya no entregan y los puestos esconden lo poco que queda.",
+      "No hay nada, y quien aún vende lo hace al triple del precio."
+    ],
+    "etiquetas": ["escasez", "proveedor"],
+    "dano_clientela": 0.08,
+    "efecto_secundario": "Los clientes sospechan de quien sí tiene producto (Fase 5.3)"
+  },
+  {
+    "id": "robo",
+    "nombre": "robo",
+    "textos": [
+      "Dicen que últimamente desaparece mercadería del mercado.",
+      "Cuentan que algún comerciante pequeño se queda con lo que no es suyo.",
+      "Ya hay un ladrón entre los puestos y todos lo protegen."
+    ],
+    "etiquetas": ["robo", "guardia"],
+    "dano_clientela": 0.10,
+    "efecto_secundario": "El guardia refuerza la patrulla y bloquea cartas oscuras (Fase 5.3)"
+  }
+]

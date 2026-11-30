@@ -1,0 +1,20 @@
+{
+  "A": {
+    "titulo": "Semana 1 – Tu mercado",
+    "lineas": [
+      "Eres el comerciante más próspero del mercado. Tienes dinero, mercadería y buenas relaciones.",
+      "Pero los puestos pequeños te quitan clientes poco a poco, y no piensas permitirlo.",
+      "No necesitas pruebas: solo que alguien repita lo que digas. Planta la idea y aléjate.",
+      "Nadie sabe que fuiste tú. Los efectos tardan en notarse: paciencia."
+    ]
+  },
+  "B": {
+    "titulo": "Semana 1 – Tu puesto",
+    "lineas": [
+      "Tu puesto es pequeño pero honrado: precios justos y una clientela fiel que te conoce por tu nombre.",
+      "El comerciante rico de la plaza tiene más dinero, más mercadería y más influencia que tú.",
+      "Esta semana el mercado está en calma. Cuida tu negocio y cuida lo que la gente piensa de ti.",
+      "Si algo cambia, lo notarás en tu local antes de saber por qué."
+    ]
+  }
+}

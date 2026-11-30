@@ -1,0 +1,5 @@
+# Dependencias del juego (instalar dentro del entorno .venv)
+pygame-ce>=2.5
+pytest>=7.0
+# Solo al final (Fase 7), para generar el .exe:
+# pyinstaller

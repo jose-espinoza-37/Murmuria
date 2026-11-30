@@ -1,0 +1,55 @@
+{
+  "semanas_total": 6,
+  "tiempo_eleccion_seg": 12,
+  "cartas_por_ronda": 3,
+  "siembra_escala": 0.95,
+  "umbrales": {
+    "amarillo": 30,
+    "naranja": 55,
+    "rojo": 80
+  },
+  "propagacion": {
+    "factor": 0.15,
+    "umbral_contagio": 30,
+    "decaimiento_semanal": 3
+  },
+  "multiplicador_fuentes": {
+    "1": 1.0,
+    "2": 1.5,
+    "3": 2.0
+  },
+  "confianza": {
+    "alta": 60,
+    "baja": 35
+  },
+  "inicio": {
+    "A": {
+      "dinero": 1000,
+      "stock": 100
+    },
+    "B": {
+      "dinero": 200,
+      "clientela": 0.6,
+      "dureza": 0,
+      "indicios": 0
+    }
+  },
+  "economia": {
+    "ingreso_base_A": 100,
+    "ingreso_max_B": 150,
+    "captura_A": 1.0,
+    "valor_clientela_B": 450,
+    "valor_stock_A": 1.0,
+    "clientela_min": 0.05,
+    "clientela_max": 1.0
+  },
+  "efecto_real": {
+    "peso_clientes": 2.0,
+    "peso_plaza": 1.0
+  },
+  "generador": {
+    "semana_tardia": 4,
+    "peso_sucia_tardia": 2.0
+  },
+  "siembra_saturacion": 0.6
+}

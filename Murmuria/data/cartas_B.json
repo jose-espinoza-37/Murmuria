@@ -1,0 +1,129 @@
+{
+  "pasiva": {
+    "id": "pasiva_B", "jugador": "B", "nombre": "Atender el puesto",
+    "texto": "No te decides a tiempo. Atiendes el puesto como todos los días.",
+    "categoria": "pasiva", "riesgo": "ninguno", "semana_min": 1, "tipo": "pasiva",
+    "efectos": [ {"tipo": "cambiar_dinero", "delta": 10} ]
+  },
+  "cartas": [
+    {
+      "id": "B_ofertas", "jugador": "B", "nombre": "Hacer ofertas de la semana",
+      "texto": "No puedes bajar tus precios, pero sí hacer ofertas. Ganas clientela fiel.",
+      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -25},
+        {"tipo": "cambiar_clientela", "delta": 0.05},
+        {"tipo": "cambiar_confianza_B", "a": ["clientes", "plaza"], "delta": 4}
+      ]
+    },
+    {
+      "id": "B_fiado", "jugador": "B", "nombre": "Ofrecer fiado a los vecinos",
+      "texto": "Fías a los vecinos que lo necesitan. Ganas lealtad, pero arriesgas dinero.",
+      "categoria": "buena", "riesgo": "economico", "semana_min": 1,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -15},
+        {"tipo": "cambiar_clientela", "delta": 0.04},
+        {"tipo": "cambiar_confianza_B", "a": ["clientes"], "delta": 6}
+      ]
+    },
+    {
+      "id": "B_renovar", "jugador": "B", "nombre": "Madrugar y renovar el mostrador",
+      "texto": "Madrugas a pintar y ordenar. Una mejora lenta de tu reputación.",
+      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -20},
+        {"tipo": "cambiar_clientela", "delta": 0.02},
+        {"tipo": "cambiar_confianza_B", "a": ["clientes", "plaza"], "delta": 3}
+      ]
+    },
+    {
+      "id": "B_ayudar", "jugador": "B", "nombre": "Ayudar a un comerciante en apuros",
+      "texto": "Echas una mano a un colega del mercado. Ganas aliados.",
+      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -20},
+        {"tipo": "cambiar_confianza_B", "a": ["@otros_comerciantes"], "delta": 8}
+      ]
+    },
+    {
+      "id": "B_acto_publico", "jugador": "B", "nombre": "Hacer un acto público bueno",
+      "texto": "Reparas el banco de la plaza a la vista de todos. Sube la confianza en general.",
+      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -20},
+        {"tipo": "cambiar_confianza_B", "a": ["@todos"], "delta": 6}
+      ]
+    },
+    {
+      "id": "B_inspeccion", "jugador": "B", "nombre": "Pagar una inspección sorpresa a todos",
+      "texto": "Pagas una cantidad pequeña al inspector para que revise a todos. Seguro el rico oculta algo turbio.",
+      "categoria": "media", "riesgo": "bajo", "semana_min": 2,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -40},
+        {"tipo": "cambiar_dinero", "jugador": "A", "delta": -30},
+        {"tipo": "cambiar_indicios", "delta": 1}
+      ]
+    },
+    {
+      "id": "B_desmentir", "jugador": "B", "nombre": "Desmentir en la plaza",
+      "texto": "Sales a decir que lo que se cuenta no es verdad. Efecto limitado, pero hace dudar de quién se beneficia.",
+      "categoria": "media", "riesgo": "bajo", "semana_min": 2,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -10},
+        {"tipo": "reducir_creencia", "a": ["plaza", "clientes", "chismosa"], "delta": 12},
+        {"tipo": "cambiar_confianza_A", "a": ["plaza", "clientes", "chismosa"], "delta": -4}
+      ]
+    },
+    {
+      "id": "B_revisar_almacen", "jugador": "B", "nombre": "Preguntar en la taberna y revisar el almacén",
+      "texto": "Haces preguntas y revisas tu almacén. Consigues un indicio sobre quién está detrás.",
+      "categoria": "media", "riesgo": "ninguno", "semana_min": 2,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": -10},
+        {"tipo": "cambiar_indicios", "delta": 1}
+      ]
+    },
+    {
+      "id": "B_recortar_peso", "jugador": "B", "nombre": "Recortar el peso",
+      "texto": "Dinero rápido: la balanza pesa un poco menos. Si alguien lo nota, la confianza se resiente.",
+      "categoria": "sucia", "riesgo": "medio", "semana_min": 2,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": 60},
+        {"tipo": "cambiar_clientela", "delta": -0.03},
+        {"tipo": "cambiar_confianza_B", "a": ["clientes"], "delta": -6},
+        {"tipo": "cambiar_dureza", "delta": 2}
+      ]
+    },
+    {
+      "id": "B_favor_sucio", "jugador": "B", "nombre": "Pedir un favor sucio a un proveedor",
+      "texto": "Stock barato a cambio de una deuda. Los colegas no ven con buenos ojos tus tratos.",
+      "categoria": "sucia", "riesgo": "medio", "semana_min": 2,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": 45},
+        {"tipo": "cambiar_confianza_B", "a": ["@otros_comerciantes"], "delta": -3},
+        {"tipo": "cambiar_dureza", "delta": 2}
+      ]
+    },
+    {
+      "id": "B_robar_tienda", "jugador": "B", "nombre": "Robar de una tienda abandonada",
+      "texto": "Nadie la usa y tú lo necesitas. Gran beneficio, y algo en ti se endurece.",
+      "categoria": "sucia", "riesgo": "alto", "semana_min": 3,
+      "efectos": [
+        {"tipo": "cambiar_dinero", "delta": 90},
+        {"tipo": "cambiar_confianza_B", "a": ["clientes"], "delta": -4},
+        {"tipo": "cambiar_dureza", "delta": 4}
+      ]
+    },
+    {
+      "id": "B_quedarse_clientela", "jugador": "B", "nombre": "Quedarte con la clientela de un amigo que cae",
+      "texto": "Un amigo quiebra. Puedes ayudarlo… o quedarte con sus clientes. Gran mejora, dureza alta.",
+      "categoria": "traicion", "riesgo": "alto", "semana_min": 4,
+      "efectos": [
+        {"tipo": "cambiar_clientela", "delta": 0.12},
+        {"tipo": "cambiar_dinero", "delta": 30},
+        {"tipo": "cambiar_confianza_B", "a": ["@otros_comerciantes"], "delta": -8},
+        {"tipo": "cambiar_dureza", "delta": 4}
+      ]
+    }
+  ]
+}
