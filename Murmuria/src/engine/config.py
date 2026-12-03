@@ -1,21 +1,19 @@
-"""Lectura de config.json y de los archivos de data/. (Sin pygame, sin red.)"""
-from __future__ import annotations
-
+"""Carga de config.json y de los datos JSON. Sin pygame, sin socket."""
 import json
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-RUTA_CONFIG = RAIZ / "config.json"
-DIR_DATA = RAIZ / "data"
+DATA = RAIZ / "data"
 
 
-def cargar_config(ruta=None) -> dict:
-    ruta = Path(ruta) if ruta else RUTA_CONFIG
+def cargar_json(ruta):
     with open(ruta, encoding="utf-8") as f:
         return json.load(f)
 
 
-def cargar_datos(nombre: str):
-    """Carga un JSON de la carpeta data/ (ej. 'nodos.json' o 'textos/finales.json')."""
-    with open(DIR_DATA / nombre, encoding="utf-8") as f:
-        return json.load(f)
+def cargar_config(ruta=None):
+    return cargar_json(ruta or RAIZ / "config.json")
+
+
+def cargar_datos(nombre):
+    return cargar_json(DATA / nombre)

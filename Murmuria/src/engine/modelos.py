@@ -1,117 +1,85 @@
-"""Modelos de datos del juego: Nodo, Mentira, Estado, Pueblo."""
-from __future__ import annotations
-
-import random
+"""Estructuras de datos del motor."""
 from dataclasses import dataclass, field
-
-from .config import cargar_datos
-
-IDS_MASA = ("plaza", "clientes")
-
-
-def capitalizar(texto: str) -> str:
-    return texto[:1].upper() + texto[1:]
+from typing import Dict, List, Optional, Tuple
 
 
 @dataclass
-class Nodo:
+class Habitante:
+    id: int
+    genero: str                      # 'H' | 'M'
+    vecinos: List[Tuple[int, float]] = field(default_factory=list)
+    L: float = 0.0                   # desconfianza hacia B (T = 100 - L)
+    Lm: Dict[str, float] = field(default_factory=dict)   # aporte por mentira (esta ronda)
+    L_dir: float = 0.0               # efectos directos de A (no propagan)
+    G_B: float = 0.0                 # confianza ganada por B (esta ronda)
+    estado_mentira: Dict[str, str] = field(default_factory=dict)  # uid -> abierto|cerrado
+
+    @property
+    def T(self):
+        return 100 - self.L
+
+    def L_mentira(self):
+        return sum(self.Lm.values()) + self.L_dir
+
+    def reiniciar(self):
+        self.Lm = {}
+        self.L_dir = 0.0
+        self.G_B = 0.0
+        self.estado_mentira = {}
+
+
+@dataclass
+class Negocio:
     id: str
     nombre: str
-    grupo: str                      # "fijo" | "comerciante" | "masa"
-    pos: tuple
-    confianza_A: float              # cuánto cree lo que A le cuenta (0-100)
-    confianza_B: float              # cuánto confía en B (0-100)
-    sospecha_A: float = 0.0         # oculta
-    favor_A: float = 0.0
-    es_B: bool = False              # SOLO el motor lo sabe
-    creencia: dict = field(default_factory=dict)    # mentira_id -> 0..100
-    fuentes: dict = field(default_factory=dict)     # mentira_id -> set(fuentes distintas)
-    conexiones: list = field(default_factory=list)  # [(nodo_id, peso)]
-
-    def valor(self, mentira_id: str) -> float:
-        return self.creencia.get(mentira_id, 0.0)
+    rol: str                         # 'A' | 'B' | 'NPC'
+    genero: Optional[str]            # 'H' | 'M' | None
+    dinero: int
+    umbral_quiebra: int
+    activo: bool = True
+    aliada: bool = False
+    compras_ultima: float = 0.0
+    compras_base: float = 0.0
+    por_carta: bool = False
 
 
 @dataclass
-class Mentira:
-    id: str
-    nombre: str
-    textos: list                    # [v1 🟡, v2 🟠, v3 🔴]
-    etiquetas: list
-    dano_clientela: float           # daño semanal máximo a la clientela de B
-    efecto_secundario: str = ""
+class Mundo:
+    ronda: int = 0
+    D_A: int = 0
+    A_delatado: bool = False
+    rho: float = 0.0
+    usos: Dict[str, int] = field(default_factory=dict)
+    usos_inspector_A: int = 0
+    B_uso_inspector: bool = False
+    indicios_B: int = 0
+    cadena: str = "ninguna"          # ninguna | ayudo | aliada
+    ronda_B11: int = -99
+    golpe_usado: bool = False
+    forzar_A11: bool = False
+    bono_B10: bool = False           # la próxima ronda L+5 en vez de -5
+    ultimo_canal: Optional[str] = None
 
 
 @dataclass
-class Estado:
-    semana: int = 1
-    dinero_A: float = 0.0
-    stock_A: float = 0.0
-    dinero_B: float = 0.0
-    clientela_B: float = 0.0
-    dureza_B: float = 0.0
-    indicios_B: float = 0.0
-    patrimonio0_A: float = 0.0
-    patrimonio0_B: float = 0.0
-    ingreso_A_ult: float = 0.0
-    ingreso_B_ult: float = 0.0
-    snapshot_prev: dict = field(default_factory=dict)   # creencias al final de la semana anterior
+class Oferta:
+    carta: dict
+    coste: int
+    mentira: Optional[str] = None
+    puede: bool = True
+
+    @property
+    def id(self):
+        return self.carta["id"]
+
+    @property
+    def especial(self):
+        return bool(self.carta.get("especial"))
 
 
 @dataclass
-class Pueblo:
-    nodos: dict
-    mentiras: dict
-    id_B: str
-
-    def ids_grupo(self, grupo: str) -> list:
-        return [n.id for n in self.nodos.values() if n.grupo == grupo]
-
-
-def cargar_mentiras() -> dict:
-    return {m["id"]: Mentira(**m) for m in cargar_datos("mentiras.json")}
-
-
-def crear_pueblo(rng: random.Random) -> Pueblo:
-    """Arma el pueblo: elige comerciantes al azar del pool y coloca a B en uno de ellos."""
-    datos = cargar_datos("nodos.json")
-    puestos = [n["id"] for n in datos["nodos"] if n["grupo"] == "comerciante"]
-    nombres = rng.sample(datos["pool_comerciantes"], len(puestos))
-    nombre_de = dict(zip(puestos, nombres))
-    id_B = rng.choice(puestos)
-
-    nodos = {}
-    for n in datos["nodos"]:
-        nodos[n["id"]] = Nodo(
-            id=n["id"],
-            nombre=nombre_de.get(n["id"], n["nombre"]),
-            grupo=n["grupo"],
-            pos=tuple(n["pos"]),
-            confianza_A=float(n["confianza_A"]),
-            confianza_B=float(n["confianza_B"]),
-            es_B=(n["id"] == id_B),
-        )
-    for a, b, peso in datos["conexiones"]:
-        nodos[a].conexiones.append((b, peso))
-        nodos[b].conexiones.append((a, peso))
-    return Pueblo(nodos=nodos, mentiras=cargar_mentiras(), id_B=id_B)
-
-
-def crear_estado(cfg: dict) -> Estado:
-    a, b, e = cfg["inicio"]["A"], cfg["inicio"]["B"], cfg["economia"]
-    est = Estado(
-        semana=1,
-        dinero_A=a["dinero"], stock_A=a["stock"],
-        dinero_B=b["dinero"], clientela_B=b["clientela"],
-        dureza_B=b["dureza"], indicios_B=b["indicios"],
-    )
-    est.patrimonio0_A = patrimonio(est, cfg, "A")
-    est.patrimonio0_B = patrimonio(est, cfg, "B")
-    return est
-
-
-def patrimonio(estado: Estado, cfg: dict, jugador: str) -> float:
-    e = cfg["economia"]
-    if jugador == "A":
-        return estado.dinero_A + estado.stock_A * e["valor_stock_A"]
-    return estado.dinero_B + estado.clientela_B * e["valor_clientela_B"]
+class Popup:
+    jugador: str                     # quien debe responder
+    tipo: str
+    monto: int
+    texto: str

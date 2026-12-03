@@ -1,84 +1,94 @@
-"""Corazón del juego: creencia, colores, fuentes múltiples, propagación y decaimiento."""
-from __future__ import annotations
+"""Creencia, colores y propagación temporal dentro del minimapa (§6, §7.4-7.5, §10, §11)."""
+import heapq
+from dataclasses import dataclass
+from typing import Optional
 
-ORDEN_COLOR = {None: 0, "amarillo": 1, "naranja": 2, "rojo": 3}
-EMOJI = {None: "", "amarillo": "🟡", "naranja": "🟠", "rojo": "🔴"}
-
-
-def color(valor: float, cfg: dict):
-    u = cfg["umbrales"]
-    if valor >= u["rojo"]:
-        return "rojo"
-    if valor >= u["naranja"]:
-        return "naranja"
-    if valor >= u["amarillo"]:
-        return "amarillo"
-    return None
+SIN, AMARILLO, NARANJA, ROJO = 0, 1, 2, 3
+NOMBRES = {SIN: "sin_influencia", AMARILLO: "amarillo", NARANJA: "naranja", ROJO: "rojo"}
 
 
-def multiplicador_fuentes(n_fuentes: int, cfg: dict) -> float:
-    tabla = cfg["multiplicador_fuentes"]
-    if n_fuentes <= 0:
-        return 1.0
-    tope = max(int(k) for k in tabla)
-    return tabla[str(min(n_fuentes, tope))]
+def nivel(L, umbrales=(30, 55, 80)):
+    if L >= umbrales[2]:
+        return ROJO
+    if L >= umbrales[1]:
+        return NARANJA
+    if L >= umbrales[0]:
+        return AMARILLO
+    return SIN
 
 
-def calcular_creencia(nodo, mentira_id: str, aportes: list, cfg: dict) -> float:
-    """Suma varios aportes [(fuente, cantidad)] a la creencia de un nodo.
-
-    Registra las fuentes (distintas) y aplica el multiplicador x1 / x1.5 / x2.
-    Devuelve cuánto subió la creencia. El color se obtiene con color(nodo.valor(...)).
-    """
-    if not aportes:
-        return 0.0
-    fuentes = nodo.fuentes.setdefault(mentira_id, set())
-    for fuente, _ in aportes:
-        fuentes.add(fuente)
-    mult = multiplicador_fuentes(len(fuentes), cfg)
-    total = sum(c for _, c in aportes) * mult
-    antes = nodo.creencia.get(mentira_id, 0.0)
-    despues = min(100.0, antes + total)
-    nodo.creencia[mentira_id] = despues
-    return despues - antes
+def color(L, umbrales=(30, 55, 80)):
+    return NOMBRES[nivel(L, umbrales)]
 
 
-def cantidad_siembra(nodo, fuerza: float) -> float:
-    """Sembrar: creencia += fuerza_carta × confianza_del_nodo_en_A."""
-    return fuerza * nodo.confianza_A / 100.0
+@dataclass
+class Siembra:
+    uid: str
+    mentira: str
+    canal: str
+    n_receptores: int
+    genero: Optional[str]
+    base_directa: float      # F * M * (1-rho) * (1-D_A/100) * (0.6 si delatado)
 
 
-def propagar(pueblo, cfg: dict, reforzados: set) -> None:
-    """Un paso de propagación (síncrono). Anota en 'reforzados' los (nodo, mentira) que recibieron algo."""
-    p = cfg["propagacion"]
-    aportes: dict = {}
-    for mid in pueblo.mentiras:
-        for nodo in pueblo.nodos.values():
-            val = nodo.valor(mid)
-            if val >= p["umbral_contagio"]:
-                for vecino_id, peso in nodo.conexiones:
-                    aportes.setdefault((vecino_id, mid), []).append(
-                        (nodo.id, p["factor"] * val * peso)
-                    )
-    for (vecino_id, mid), lista in aportes.items():
-        calcular_creencia(pueblo.nodos[vecino_id], mid, lista, cfg)
-        reforzados.add((vecino_id, mid))
+def base_directa(F, mult, rho, D_A, delatado, cfg):
+    b = F * mult * (1 - rho) * (1 - D_A / cfg["mentiras"]["D_A_div"])
+    if delatado:
+        b *= cfg["mentiras"]["delacion_mult"]
+    return b
 
 
-def decaer(pueblo, cfg: dict, reforzados: set) -> None:
-    """Sin refuerzo, pierde creencia cada semana. Lo que está en 🔴 se sostiene solo."""
-    decae = cfg["propagacion"]["decaimiento_semanal"]
-    rojo = cfg["umbrales"]["rojo"]
-    for nodo in pueblo.nodos.values():
-        for mid in list(nodo.creencia):
-            if (nodo.id, mid) in reforzados:
+def propagar(habitantes, siembras, cfg, rng):
+    """Simula el minimapa con tiempo propio. Modifica h.Lm / h.estado_mentira.
+    Devuelve la lista de eventos (para animar y para el registro)."""
+    pc, T = cfg["propagacion"], cfg["minimapa_s"]
+    vent, viaje = cfg["ventana_espera_s"], pc["viaje_s"]
+    um = cfg["umbrales_color"]
+    por_id = {h.id: h for h in habitantes}
+    for h in habitantes:
+        h.Lm, h.estado_mentira = {}, {}
+    eventos, heap, seq = [], [], [0]
+
+    def push(t, tipo, hid, uid, base=0.0, directo=False, origen=None):
+        heapq.heappush(heap, (t, seq[0], tipo, hid, uid, base, directo, origen))
+        seq[0] += 1
+
+    for s in siembras:
+        elegibles = [h for h in habitantes if s.genero is None or h.genero == s.genero]
+        for i, h in enumerate(rng.sample(elegibles, min(s.n_receptores, len(elegibles)))):
+            push(pc["contacto_inicial_s"] + i * pc["escalonado_s"], "contacto",
+                 h.id, s.uid, s.base_directa, True, s.canal)
+
+    while heap:
+        t, _, tipo, hid, uid, base, directo, origen = heapq.heappop(heap)
+        if t > T:
+            break
+        h = por_id[hid]
+        if tipo == "contacto":
+            st = h.estado_mentira.get(uid)
+            if st == "cerrado":
+                eventos.append({"t": round(t, 2), "tipo": "ignorado", "a": hid, "mentira": uid})
                 continue
-            val = nodo.creencia[mid]
-            if val >= rojo:
-                continue
-            nuevo = max(0.0, val - decae)
-            if nuevo <= 0:
-                del nodo.creencia[mid]
-                nodo.fuentes.pop(mid, None)
-            else:
-                nodo.creencia[mid] = nuevo
+            Lcur = min(100, h.L + h.L_mentira())
+            usa_susc = directo or pc["susc_en_propagacion"]
+            gan = base * (1 + Lcur / pc["susc_div"]) if usa_susc else base
+            n0 = nivel(Lcur, um)
+            h.Lm[uid] = h.Lm.get(uid, 0.0) + gan
+            if st is None:
+                h.estado_mentira[uid] = "abierto"
+                push(t + vent, "cierre", hid, uid)
+            n1 = nivel(min(100, h.L + h.L_mentira()), um)
+            eventos.append({"t": round(t, 2), "tipo": "contacto", "de": origen, "a": hid,
+                            "mentira": uid, "delta": round(gan, 1), "nivel": NOMBRES[n1],
+                            "sube": n1 > n0})
+        else:  # cierre de ventana
+            h.estado_mentira[uid] = "cerrado"
+            Lm = h.Lm.get(uid, 0.0)
+            tx = Lm >= pc["umbral_transmitir"]
+            eventos.append({"t": round(t, 2), "tipo": "cierre", "a": hid, "mentira": uid,
+                            "Lm": round(Lm, 1), "transmite": tx})
+            if tx:
+                for j, w in h.vecinos:
+                    if por_id[j].estado_mentira.get(uid) != "cerrado":
+                        push(t + viaje, "contacto", j, uid, pc["factor"] * Lm * w, False, hid)
+    return eventos

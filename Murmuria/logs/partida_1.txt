@@ -1,0 +1,73 @@
+=== MURMURIA · seed=1 · B=Leandro ===
+
+--- RONDA 1 ---
+Cajas: A=400 B=220 (Leandro) · L̄=0.0 · S=-25.0 · D_A=0
+Ofertas A: A5(43), A1(50), A2(50)
+Ofertas B: B4(25), B3(30), B2(20)
+A elige A5 (caja 357)
+B elige B4 (caja 195)
+Minimapa: 4 eventos (2 contactos)
+Niveles: sin_influencia=12, amarillo=0, naranja=0, rojo=0 · L̄=1.8
+Compras A=10 B=10 NPC=16 · +A 152 +B 141
+Cajas al cierre: A=418, B=218, Gaspar=222, Roque=198, Tomás=198, Iselda=214
+
+--- RONDA 2 ---
+Cajas: A=418 B=218 (Leandro) · L̄=1.0 · S=-20.8 · D_A=0
+Ofertas A: A4(32), A3(70), A1(50)
+Ofertas B: B3(30), B1(20), B2(20)
+A elige A1 (caja 368)
+B elige B1 (caja 198)
+Minimapa: 25 eventos (12 contactos)
+Niveles: sin_influencia=8, amarillo=4, naranja=0, rojo=0 · L̄=18.7
+Compras A=10 B=13 NPC=13 · +A 148 +B 195
+Cajas al cierre: A=389, B=277, Gaspar=208, Roque=185, Tomás=175, Iselda=200
+
+--- RONDA 3 ---
+Cajas: A=389 B=277 (Leandro) · L̄=15.4 · S=-30.1 · D_A=2
+Ofertas A: A4(33), A2(50), A6(80)
+Ofertas B: B5(20), B9(0), B3(30)
+A elige A6 (caja 309)
+B elige B5 (caja 257)
+Minimapa: 29 eventos (15 contactos)
+Inspector: B NO pagó; 4 NPC pagaron
+Niveles: sin_influencia=4, amarillo=6, naranja=1, rojo=1 · L̄=42.3
+Compras A=15 B=11 NPC=10 · +A 215 +B 162
+Cajas al cierre: A=396, B=324, Gaspar=116, Roque=118, Tomás=83, Iselda=117
+
+--- RONDA 4 ---
+Cajas: A=396 B=324 (Leandro) · L̄=34.7 · S=-27.9 · D_A=7
+Ofertas A: A9(40), A7(35), A3(70)
+Ofertas B: B8(0), B4(25), B5(20)
+A elige A9 (caja 356)
+B elige B4 (caja 299)
+Minimapa: 0 eventos (0 contactos)
+Niveles: sin_influencia=6, amarillo=5, naranja=1, rojo=0 · L̄=34.7
+Compras A=18 B=8 NPC=10 · +A 201 +B 108
+Cajas al cierre: A=451, B=291, Gaspar=71, Roque=79, Tomás=47, Iselda=89
+
+--- RONDA 5 ---
+Gaspar quiebra: A recibe 35
+Roque quiebra: A recibe 39
+Tomás quiebra: A recibe 23
+Cajas: A=548 B=291 (Leandro) · L̄=29.7 · S=4.3 · D_A=7
+Ofertas A: A3(70), A8(40), A5(43)
+Ofertas B: B1(20), B3(30), B5(20)
+A elige A8 (caja 508)
+B elige B1 (caja 271)
+Minimapa: 0 eventos (0 contactos)
+Niveles: sin_influencia=7, amarillo=5, naranja=0, rojo=0 · L̄=23.7
+Compras A=12 B=12 NPC=12 · +A 174 +B 180
+Cajas al cierre: A=585, B=334, Gaspar=0, Roque=0, Tomás=0, Iselda=202
+
+--- RONDA 6 ---
+Cajas: A=585 B=334 (Leandro) · L̄=18.9 · S=-2.2 · D_A=0
+Ofertas A: A4(35), A1(70), A10(50)
+Ofertas B: B5(20), B6(15), B2(20)
+A elige A10 (caja 535)
+B elige B5 (caja 314)
+Minimapa: 0 eventos (0 contactos)
+Niveles: sin_influencia=8, amarillo=1, naranja=3, rojo=0 · L̄=33.5
+Compras A=11 B=13 NPC=12 · +A 158 +B 191
+Cajas al cierre: A=566, B=392, Gaspar=0, Roque=0, Tomás=0, Iselda=285
+
+=== FINAL: B (puntuacion) S=-9.4 E=-1.5 R=-33.0 · A=566 B=392 ===

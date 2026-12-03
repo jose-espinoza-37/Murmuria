@@ -1,129 +1,260 @@
-{
-  "pasiva": {
-    "id": "pasiva_B", "jugador": "B", "nombre": "Atender el puesto",
-    "texto": "No te decides a tiempo. Atiendes el puesto como todos los días.",
-    "categoria": "pasiva", "riesgo": "ninguno", "semana_min": 1, "tipo": "pasiva",
-    "efectos": [ {"tipo": "cambiar_dinero", "delta": 10} ]
+[
+ {
+  "id": "B1",
+  "nombre": "Ofertas de la semana",
+  "tipo": "buena",
+  "ronda_min": 1,
+  "coste": {
+   "t": "fijo",
+   "valor": 20
   },
-  "cartas": [
-    {
-      "id": "B_ofertas", "jugador": "B", "nombre": "Hacer ofertas de la semana",
-      "texto": "No puedes bajar tus precios, pero sí hacer ofertas. Ganas clientela fiel.",
-      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -25},
-        {"tipo": "cambiar_clientela", "delta": 0.05},
-        {"tipo": "cambiar_confianza_B", "a": ["clientes", "plaza"], "delta": 4}
-      ]
-    },
-    {
-      "id": "B_fiado", "jugador": "B", "nombre": "Ofrecer fiado a los vecinos",
-      "texto": "Fías a los vecinos que lo necesitan. Ganas lealtad, pero arriesgas dinero.",
-      "categoria": "buena", "riesgo": "economico", "semana_min": 1,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -15},
-        {"tipo": "cambiar_clientela", "delta": 0.04},
-        {"tipo": "cambiar_confianza_B", "a": ["clientes"], "delta": 6}
-      ]
-    },
-    {
-      "id": "B_renovar", "jugador": "B", "nombre": "Madrugar y renovar el mostrador",
-      "texto": "Madrugas a pintar y ordenar. Una mejora lenta de tu reputación.",
-      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -20},
-        {"tipo": "cambiar_clientela", "delta": 0.02},
-        {"tipo": "cambiar_confianza_B", "a": ["clientes", "plaza"], "delta": 3}
-      ]
-    },
-    {
-      "id": "B_ayudar", "jugador": "B", "nombre": "Ayudar a un comerciante en apuros",
-      "texto": "Echas una mano a un colega del mercado. Ganas aliados.",
-      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -20},
-        {"tipo": "cambiar_confianza_B", "a": ["@otros_comerciantes"], "delta": 8}
-      ]
-    },
-    {
-      "id": "B_acto_publico", "jugador": "B", "nombre": "Hacer un acto público bueno",
-      "texto": "Reparas el banco de la plaza a la vista de todos. Sube la confianza en general.",
-      "categoria": "buena", "riesgo": "ninguno", "semana_min": 1,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -20},
-        {"tipo": "cambiar_confianza_B", "a": ["@todos"], "delta": 6}
-      ]
-    },
-    {
-      "id": "B_inspeccion", "jugador": "B", "nombre": "Pagar una inspección sorpresa a todos",
-      "texto": "Pagas una cantidad pequeña al inspector para que revise a todos. Seguro el rico oculta algo turbio.",
-      "categoria": "media", "riesgo": "bajo", "semana_min": 2,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -40},
-        {"tipo": "cambiar_dinero", "jugador": "A", "delta": -30},
-        {"tipo": "cambiar_indicios", "delta": 1}
-      ]
-    },
-    {
-      "id": "B_desmentir", "jugador": "B", "nombre": "Desmentir en la plaza",
-      "texto": "Sales a decir que lo que se cuenta no es verdad. Efecto limitado, pero hace dudar de quién se beneficia.",
-      "categoria": "media", "riesgo": "bajo", "semana_min": 2,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -10},
-        {"tipo": "reducir_creencia", "a": ["plaza", "clientes", "chismosa"], "delta": 12},
-        {"tipo": "cambiar_confianza_A", "a": ["plaza", "clientes", "chismosa"], "delta": -4}
-      ]
-    },
-    {
-      "id": "B_revisar_almacen", "jugador": "B", "nombre": "Preguntar en la taberna y revisar el almacén",
-      "texto": "Haces preguntas y revisas tu almacén. Consigues un indicio sobre quién está detrás.",
-      "categoria": "media", "riesgo": "ninguno", "semana_min": 2,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": -10},
-        {"tipo": "cambiar_indicios", "delta": 1}
-      ]
-    },
-    {
-      "id": "B_recortar_peso", "jugador": "B", "nombre": "Recortar el peso",
-      "texto": "Dinero rápido: la balanza pesa un poco menos. Si alguien lo nota, la confianza se resiente.",
-      "categoria": "sucia", "riesgo": "medio", "semana_min": 2,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": 60},
-        {"tipo": "cambiar_clientela", "delta": -0.03},
-        {"tipo": "cambiar_confianza_B", "a": ["clientes"], "delta": -6},
-        {"tipo": "cambiar_dureza", "delta": 2}
-      ]
-    },
-    {
-      "id": "B_favor_sucio", "jugador": "B", "nombre": "Pedir un favor sucio a un proveedor",
-      "texto": "Stock barato a cambio de una deuda. Los colegas no ven con buenos ojos tus tratos.",
-      "categoria": "sucia", "riesgo": "medio", "semana_min": 2,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": 45},
-        {"tipo": "cambiar_confianza_B", "a": ["@otros_comerciantes"], "delta": -3},
-        {"tipo": "cambiar_dureza", "delta": 2}
-      ]
-    },
-    {
-      "id": "B_robar_tienda", "jugador": "B", "nombre": "Robar de una tienda abandonada",
-      "texto": "Nadie la usa y tú lo necesitas. Gran beneficio, y algo en ti se endurece.",
-      "categoria": "sucia", "riesgo": "alto", "semana_min": 3,
-      "efectos": [
-        {"tipo": "cambiar_dinero", "delta": 90},
-        {"tipo": "cambiar_confianza_B", "a": ["clientes"], "delta": -4},
-        {"tipo": "cambiar_dureza", "delta": 4}
-      ]
-    },
-    {
-      "id": "B_quedarse_clientela", "jugador": "B", "nombre": "Quedarte con la clientela de un amigo que cae",
-      "texto": "Un amigo quiebra. Puedes ayudarlo… o quedarte con sus clientes. Gran mejora, dureza alta.",
-      "categoria": "traicion", "riesgo": "alto", "semana_min": 4,
-      "efectos": [
-        {"tipo": "cambiar_clientela", "delta": 0.12},
-        {"tipo": "cambiar_dinero", "delta": 30},
-        {"tipo": "cambiar_confianza_B", "a": ["@otros_comerciantes"], "delta": -8},
-        {"tipo": "cambiar_dureza", "delta": 4}
-      ]
-    }
+  "texto": "Una buena oferta sigue siendo la mejor forma de que te recuerden.",
+  "efectos": [
+   {
+    "efecto": "confianza",
+    "a": "azar6",
+    "valor": 12
+   },
+   {
+    "efecto": "impulso",
+    "negocio": "B",
+    "mult": 1.15
+   }
   ]
-}
+ },
+ {
+  "id": "B2",
+  "nombre": "Reparar el banco de la plaza",
+  "tipo": "buena",
+  "ronda_min": 1,
+  "coste": {
+   "t": "fijo",
+   "valor": 20
+  },
+  "texto": "No pides nada a cambio. Todos lo ven.",
+  "efectos": [
+   {
+    "efecto": "confianza",
+    "a": "todos",
+    "valor": 6
+   }
+  ]
+ },
+ {
+  "id": "B3",
+  "nombre": "Ayudar a un vecino en apuros",
+  "tipo": "buena",
+  "ronda_min": 1,
+  "coste": {
+   "t": "fijo",
+   "valor": 30
+  },
+  "texto": "Quien más duda es quien más necesita una mano.",
+  "efectos": [
+   {
+    "efecto": "confianza",
+    "a": "dudan6",
+    "valor": 12
+   }
+  ]
+ },
+ {
+  "id": "B4",
+  "nombre": "Cartel «Aquí no se miente»",
+  "tipo": "buena",
+  "ronda_min": 1,
+  "coste": {
+   "t": "fijo",
+   "valor": 25
+  },
+  "texto": "Un letrero no cambia la verdad, pero sí lo que cuesta creer lo contrario.",
+  "efectos": [
+   {
+    "efecto": "resistencia",
+    "valor": 0.5
+   }
+  ]
+ },
+ {
+  "id": "B5",
+  "nombre": "Desmentir en la plaza",
+  "tipo": "media",
+  "ronda_min": 2,
+  "coste": {
+   "t": "fijo",
+   "valor": 20
+  },
+  "condiciones": [
+   "hay_L_ge_30"
+  ],
+  "texto": "Das la cara y desmientes en público lo que se dice de ti.",
+  "efectos": [
+   {
+    "efecto": "reducir_desconfianza",
+    "a": "L_ge_30_max6",
+    "valor": 10
+   },
+   {
+    "efecto": "descredito_A",
+    "valor": 3
+   }
+  ]
+ },
+ {
+  "id": "B6",
+  "nombre": "Preguntar en la taberna",
+  "tipo": "media",
+  "ronda_min": 2,
+  "coste": {
+   "t": "fijo",
+   "valor": 15
+  },
+  "texto": "Entre vaso y vaso, alguien sabe de dónde salió el rumor.",
+  "efectos": [
+   {
+    "efecto": "revelar",
+    "que": "canal_rumor"
+   },
+   {
+    "efecto": "indicio",
+    "valor": 1
+   }
+  ]
+ },
+ {
+  "id": "B7",
+  "nombre": "Contratar al inspector contra A",
+  "tipo": "media",
+  "ronda_min": 3,
+  "coste": {
+   "t": "fijo",
+   "valor": 80
+  },
+  "condiciones": [
+   "dos_indicios_no_usado"
+  ],
+  "texto": "El inspector tiene precio… y también tiene memoria.",
+  "efectos": [
+   {
+    "efecto": "inspector",
+    "modo": "B_contrata"
+   }
+  ]
+ },
+ {
+  "id": "B8",
+  "nombre": "Recortar el peso",
+  "tipo": "sucia",
+  "ronda_min": 2,
+  "coste": {
+   "t": "fijo",
+   "valor": 0
+  },
+  "texto": "Un gramo menos aquí, unas monedas más allá. ¿Quién lo notará?",
+  "efectos": [
+   {
+    "efecto": "dinero",
+    "valor": 45
+   },
+   {
+    "efecto": "confianza",
+    "a": "azar6",
+    "valor": -8
+   }
+  ]
+ },
+ {
+  "id": "B9",
+  "nombre": "Un favor sucio a un proveedor",
+  "tipo": "sucia",
+  "ronda_min": 2,
+  "coste": {
+   "t": "fijo",
+   "valor": 0
+  },
+  "texto": "No preguntes de dónde viene el favor. Solo que cuesta.",
+  "efectos": [
+   {
+    "efecto": "dinero",
+    "valor": 65
+   },
+   {
+    "efecto": "confianza",
+    "a": "todos",
+    "valor": -3
+   }
+  ]
+ },
+ {
+  "id": "B10",
+  "nombre": "Quedarte con la clientela de un amigo que cae",
+  "tipo": "traicion",
+  "ronda_min": 4,
+  "coste": {
+   "t": "fijo",
+   "valor": 0
+  },
+  "condiciones": [
+   "npc_no_iselda_vivo"
+  ],
+  "texto": "Algunos caen solos. Otros, con un empujoncito.",
+  "efectos": [
+   {
+    "efecto": "quiebra",
+    "objetivo": "npc_no_iselda",
+    "robo": 70,
+    "resto": 0.35,
+    "para": "B"
+   },
+   {
+    "efecto": "bono_proxima",
+    "valor": 5
+   }
+  ]
+ },
+ {
+  "id": "B11",
+  "nombre": "Ayudar a Iselda con la mercancía",
+  "tipo": "cadena",
+  "ronda_min": 3,
+  "ronda_max": 4,
+  "coste": {
+   "t": "fijo",
+   "valor": 0
+  },
+  "condiciones": [
+   "casi_empate"
+  ],
+  "texto": "Iselda necesita ayuda con la mercancía. Ve a ayudarla después de cerrar. Hará la cena para que puedas comer.",
+  "efectos": [
+   {
+    "efecto": "confianza",
+    "a": "todos",
+    "valor": 10
+   },
+   {
+    "efecto": "cadena"
+   }
+  ]
+ },
+ {
+  "id": "B12",
+  "nombre": "Irse con Iselda",
+  "tipo": "especial",
+  "especial": true,
+  "ronda_min": 4,
+  "coste": {
+   "t": "fijo",
+   "valor": 40
+  },
+  "condiciones": [
+   "tras_B11"
+  ],
+  "texto": "Tu esposa sospecha. Pero Iselda te espera, y trae consigo a medio barrio.",
+  "efectos": [
+   {
+    "efecto": "alianza"
+   }
+  ]
+ }
+]

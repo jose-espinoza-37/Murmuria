@@ -1,55 +1,115 @@
 {
-  "semanas_total": 6,
-  "tiempo_eleccion_seg": 12,
-  "cartas_por_ronda": 3,
-  "siembra_escala": 0.95,
-  "umbrales": {
-    "amarillo": 30,
-    "naranja": 55,
+  "rondas": 6,
+  "tiempo_eleccion_s": 12,
+  "minimapa_s": 10.0,
+  "ventana_espera_s": 1.2,
+  "popup_s": 4,
+  "compras_por_habitante": 3,
+  "compras_panico": 1,
+  "umbral_panico": 65,
+  "ganancia_compra": [
+    13,
+    16
+  ],
+  "dinero_inicial": {
+    "A": 400,
+    "B": 220,
+    "NPC": 220
+  },
+  "quiebra": {
+    "A": 90,
+    "B": 50,
+    "NPC": 80
+  },
+  "suministros": {
+    "AB": [
+      90,
+      130
+    ],
+    "NPC": [
+      55,
+      85
+    ],
+    "iselda_aliada": 90
+  },
+  "reparto": {
+    "npc": [
+      0.35,
+      0.45
+    ],
+    "npc_factor_L": 0.8,
+    "base_B": 45,
+    "base_A": 30
+  },
+  "pesos": {
+    "B_L": 0.9,
+    "A_L": 0.6,
+    "A_D_div": 200,
+    "ruido": 0.1,
+    "repetir": 0.85,
+    "repetir_B_confiado": 0.9,
+    "T_confiado": 70,
     "rojo": 80
   },
+  "umbrales_color": [
+    30,
+    55,
+    80
+  ],
+  "bono_confianza": 5,
+  "bono_iselda_quiebra": 15,
+  "bono_iselda_aliada_total": 12,
+  "arrastre_rojo": {
+    "div": 2,
+    "suma": 5
+  },
   "propagacion": {
-    "factor": 0.15,
-    "umbral_contagio": 30,
-    "decaimiento_semanal": 3
+    "factor": 0.45,
+    "umbral_transmitir": 30,
+    "susc_div": 200,
+    "susc_en_propagacion": false,
+    "viaje_s": 1.8,
+    "contacto_inicial_s": 0.4,
+    "escalonado_s": 0.25
   },
-  "multiplicador_fuentes": {
-    "1": 1.0,
-    "2": 1.5,
-    "3": 2.0
+  "mentiras": {
+    "delacion_mult": 0.6,
+    "D_A_div": 100
   },
-  "confianza": {
-    "alta": 60,
-    "baja": 35
+  "inspector": {
+    "exigencia_comerciantes": 45,
+    "prob_npc_paga": 0.62,
+    "exigencia_a_A": 70,
+    "base": 80,
+    "incremento": 25
   },
-  "inicio": {
-    "A": {
-      "dinero": 1000,
-      "stock": 100
-    },
-    "B": {
-      "dinero": 200,
-      "clientela": 0.6,
-      "dureza": 0,
-      "indicios": 0
-    }
+  "descredito": {
+    "delacion": 10
   },
-  "economia": {
-    "ingreso_base_A": 100,
-    "ingreso_max_B": 150,
-    "captura_A": 1.0,
-    "valor_clientela_B": 450,
-    "valor_stock_A": 1.0,
-    "clientela_min": 0.05,
-    "clientela_max": 1.0
+  "casi_empate": [
+    -6,
+    3
+  ],
+  "empate_final": 6,
+  "puntuacion": {
+    "w_E": 0.75,
+    "w_R": 0.25,
+    "E_div": 4,
+    "delta0": 180
   },
-  "efecto_real": {
-    "peso_clientes": 2.0,
-    "peso_plaza": 1.0
+  "golpe": {
+    "p_descubierto": 0.45,
+    "p_descubierto_alto": 0.6,
+    "umbral_L": 51,
+    "tributo": 20
   },
-  "generador": {
-    "semana_tardia": 4,
-    "peso_sucia_tardia": 2.0
-  },
-  "siembra_saturacion": 0.6
+  "estado_visual": [
+    0.9,
+    0.7,
+    0.5,
+    0.25
+  ],
+  "num_ofertas": 3,
+  "coste_intermediario_incremento": 20,
+  "conexion_mult": 0.6
 }
