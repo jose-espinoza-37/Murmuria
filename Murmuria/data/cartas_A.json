@@ -20,7 +20,8 @@
     "efecto": "descredito_A",
     "valor": 2
    }
-  ]
+  ],
+  "efecto": "Llega a 5 vecinas (4 la 2.ª vez, 3 la 3.ª). Cuesta 20 más cada vez. A la 3.ª vez te delatan."
  },
  {
   "id": "A2",
@@ -43,7 +44,8 @@
     "efecto": "descredito_A",
     "valor": 2
    }
-  ]
+  ],
+  "efecto": "Llega a 5 vecinos hombres (4, luego 3). Cuesta 20 más cada vez. A la 3.ª vez te delatan."
  },
  {
   "id": "A3",
@@ -66,7 +68,8 @@
     "efecto": "descredito_A",
     "valor": 2
    }
-  ]
+  ],
+  "efecto": "Llega a 5 vecinos y es más creíble (4, luego 3). Cuesta 20 más cada vez. A la 3.ª te delatan."
  },
  {
   "id": "A4",
@@ -85,7 +88,8 @@
     "canal": "evidencia_sencilla",
     "mentira": "producto_mal_estado"
    }
-  ]
+  ],
+  "efecto": "Dos habitantes ven la prueba y empiezan a dudar un poco. Sin sospecha."
  },
  {
   "id": "A5",
@@ -104,7 +108,8 @@
     "canal": "evidencia_elaborada",
     "mentira": "escasez"
    }
-  ]
+  ],
+  "efecto": "Tres habitantes ven la carta: duda algo más fuerte. Sin sospecha."
  },
  {
   "id": "A6",
@@ -124,7 +129,8 @@
     "efecto": "descredito_A",
     "valor": 2
    }
-  ]
+  ],
+  "efecto": "Si B no paga 45, el inspector inventa una irregularidad que llega a 5 vecinos. Cuesta 25 más cada vez."
  },
  {
   "id": "A7",
@@ -149,7 +155,8 @@
     "efecto": "descredito_A",
     "valor": 2
    }
-  ]
+  ],
+  "efecto": "Quien ya duda mucho (55+) duda 10 más."
  },
  {
   "id": "A8",
@@ -169,7 +176,8 @@
     "efecto": "descredito_A",
     "valor": -10
    }
-  ]
+  ],
+  "efecto": "Baja tu descrédito en 10: tus mentiras vuelven a creerse."
  },
  {
   "id": "A9",
@@ -192,7 +200,8 @@
     "negocio": "A",
     "delta": -3
    }
-  ]
+  ],
+  "efecto": "Esta semana el pueblo te prefiere un 30 % más, pero ganas 3 menos por venta."
  },
  {
   "id": "A10",
@@ -214,7 +223,8 @@
     "efecto": "descredito_A",
     "valor": 2
    }
-  ]
+  ],
+  "efecto": "Los 3 vecinos que más confían en B pasan a dudar con fuerza."
  },
  {
   "id": "A11",
@@ -237,7 +247,8 @@
     "efecto": "descredito_A",
     "valor": -10
    }
-  ]
+  ],
+  "efecto": "Quita la marca de delatado y baja tu descrédito en 10."
  },
  {
   "id": "A12",
@@ -272,6 +283,7 @@
    {
     "efecto": "marcar_golpe"
    }
-  ]
+  ],
+  "efecto": "Un comerciante cierra y te da la mitad de su dinero. Los demás te pagan 20."
  }
 ]

@@ -79,7 +79,7 @@ def test_delatado_vale_06():
     forzar_oferta(p, "A", "A3")
     p.elegir("A", ["A3"]); p.resolver()
     directos = [e for e in p.ultimo["eventos"] if e["tipo"] == "contacto" and isinstance(e["de"], str)]
-    assert len(directos) == 3                       # 4 - 1
+    assert len(directos) == 4                       # 5 - 1 (delatado)
     assert all(abs(e["delta"] - 64 * 0.6 * (1 - 0.02)) < 1.5 for e in directos)
 
 
@@ -209,14 +209,56 @@ def test_quiebra_npc_da_mitad_a_a():
     assert not n.activo and p.negocios["A"].dinero == a + 40
 
 
-def test_iselda_quiebra_va_a_b_y_bono_15():
+def test_iselda_aliada_quiebra_va_a_b_y_bono_15():
     p = mk(); p.iniciar_ronda(); p.resolver()
     for h in p.habitantes: h.L = 50
-    p.negocios["Iselda"].dinero = 80
+    isel = p.negocios["Iselda"]; isel.aliada = True; isel.dinero = 80
     b = p.negocios["B"].dinero
     p.iniciar_ronda()
     assert p.negocios["B"].dinero == b + 80
     assert all(abs(h.L - 35) < 1e-9 for h in p.habitantes)
+
+
+def test_iselda_sin_alianza_no_tiene_efecto_especial():
+    p = mk(); p.iniciar_ronda(); p.resolver()
+    for h in p.habitantes: h.L = 50
+    p.negocios["Iselda"].dinero = 80
+    a, b = p.negocios["A"].dinero, p.negocios["B"].dinero
+    p.iniciar_ronda()
+    assert p.negocios["B"].dinero == b                      # B no recibe nada
+    assert p.negocios["A"].dinero == a + 40                 # como cualquier NPC
+    assert all(abs(h.L - 45) < 1e-9 for h in p.habitantes)  # solo el -5 normal
+
+
+def test_bono_aliada_solo_si_aliada():
+    for aliada, esperado_bajo in ((False, 45), (True, 38)):    # 50-5 / 50-12 (P7-P12)
+        p = mk(); p.iniciar_ronda(); p.resolver()
+        for h in p.habitantes: h.L = 50
+        p.negocios["Iselda"].aliada = aliada
+        p.iniciar_ronda()
+        assert abs(p.habitantes[8].L - esperado_bajo) < 1e-9 and abs(p.habitantes[0].L - 45) < 1e-9
+
+
+def test_cartas_de_b_cuestan_5_mas_y_a_no():
+    from engine.cartas import calcular_coste
+    p = mk(); p.mundo.ronda = 1
+    b1 = next(c for c in p.cartas["B"] if c["id"] == "B1")
+    b8 = next(c for c in p.cartas["B"] if c["id"] == "B8")
+    a9 = next(c for c in p.cartas["A"] if c["id"] == "A9")
+    assert calcular_coste(p, b1, p.rng) == 25 and calcular_coste(p, b8, p.rng) == 5
+    assert calcular_coste(p, a9, p.rng) == 40
+
+
+def test_tiempo_de_eleccion_15():
+    assert mk().cfg["tiempo_eleccion_s"] == 15
+
+
+def test_propagacion_5_4_3_para_npc_y_mas_uno_en_el_resto():
+    p = mk()
+    for c in ("chismosa", "barbero", "boticario"):
+        assert p.canales[c]["receptores"] == [5, 4, 3]
+    assert p.canales["inspector"]["receptores"] == [5, 4, 4]
+    assert p.canales["evidencia_sencilla"]["receptores"] == [2] and p.canales["evidencia_elaborada"]["receptores"] == [3]
 
 
 def test_arrastre_rojo():
@@ -302,3 +344,19 @@ def test_coste_por_uso_sube_20():
     from engine.cartas import calcular_coste
     c = next(c for c in p.cartas["A"] if c["id"] == "A1")
     assert [calcular_coste(p, c, p.rng) for p.mundo.usos["chismosa"] in (0, 1, 2)] == [50, 70, 90]
+
+
+# ---------------- vista del minimapa por jugador (Fase 3)
+def test_vista_minimapa_filtrada():
+    for s in range(12):
+        p = mk(s); p.iniciar_ronda()
+        for j in "AB":
+            o = p.ronda.ofertas[j][0]
+            if o.puede: p.elegir(j, [o.id])
+        p.resolver()
+        a, b = p.vista_minimapa("A"), p.vista_minimapa("B")
+        assert a["vista"] == "rumor" and b["vista"] == "confianza"
+        assert {e["tipo"] for e in b["eventos"]} <= {"ajuste"}      # B no ve contagios ni origen
+        assert b["vecinos"] == {} and all("de" not in e for e in b["eventos"])
+        assert all(abs(b["V1"][i] - (100 - a["V1"][i])) < 1e-9 for i in a["V1"])
+        assert all(e["tipo"] != "ajuste" or e["delta"] > 0 or e["delta"] < 0 for e in a["eventos"])

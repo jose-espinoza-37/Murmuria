@@ -1,8 +1,82 @@
 {
-  "chismosa":  {"nombre":"Vecina chismosa","genero":"M","mult":1.2,"F":40,"receptores":[4,3,2],"max_usos":3,"delacion_uso":3,"intermediario":true},
-  "barbero":   {"nombre":"Barbero","genero":"H","mult":1.2,"F":40,"receptores":[4,3,2],"max_usos":3,"delacion_uso":3,"intermediario":true},
-  "boticario": {"nombre":"Boticario","genero":null,"mult":1.6,"F":40,"receptores":[4,3,2],"max_usos":3,"delacion_uso":3,"intermediario":true},
-  "inspector": {"nombre":"Inspector","genero":null,"mult":1.4,"F":40,"receptores":[4,3,3],"max_usos":null,"delacion_uso":null,"intermediario":true},
-  "evidencia_sencilla":  {"nombre":"Evidencia sencilla","genero":null,"mult":1.0,"F":18,"receptores":[1],"max_usos":null,"delacion_uso":null,"intermediario":false},
-  "evidencia_elaborada": {"nombre":"Evidencia elaborada","genero":null,"mult":1.0,"F":22,"receptores":[2],"max_usos":null,"delacion_uso":null,"intermediario":false}
+ "chismosa": {
+  "nombre": "Vecina chismosa",
+  "genero": "M",
+  "mult": 1.2,
+  "F": 40,
+  "receptores": [
+   5,
+   4,
+   3
+  ],
+  "max_usos": 3,
+  "delacion_uso": 3,
+  "intermediario": true
+ },
+ "barbero": {
+  "nombre": "Barbero",
+  "genero": "H",
+  "mult": 1.2,
+  "F": 40,
+  "receptores": [
+   5,
+   4,
+   3
+  ],
+  "max_usos": 3,
+  "delacion_uso": 3,
+  "intermediario": true
+ },
+ "boticario": {
+  "nombre": "Boticario",
+  "genero": null,
+  "mult": 1.6,
+  "F": 40,
+  "receptores": [
+   5,
+   4,
+   3
+  ],
+  "max_usos": 3,
+  "delacion_uso": 3,
+  "intermediario": true
+ },
+ "inspector": {
+  "nombre": "Inspector",
+  "genero": null,
+  "mult": 1.4,
+  "F": 40,
+  "receptores": [
+   5,
+   4,
+   4
+  ],
+  "max_usos": null,
+  "delacion_uso": null,
+  "intermediario": true
+ },
+ "evidencia_sencilla": {
+  "nombre": "Evidencia sencilla",
+  "genero": null,
+  "mult": 1.0,
+  "F": 18,
+  "receptores": [
+   2
+  ],
+  "max_usos": null,
+  "delacion_uso": null,
+  "intermediario": false
+ },
+ "evidencia_elaborada": {
+  "nombre": "Evidencia elaborada",
+  "genero": null,
+  "mult": 1.0,
+  "F": 22,
+  "receptores": [
+   3
+  ],
+  "max_usos": null,
+  "delacion_uso": null,
+  "intermediario": false
+ }
 }

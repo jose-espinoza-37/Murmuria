@@ -1,6 +1,6 @@
 {
   "rondas": 6,
-  "tiempo_eleccion_s": 12,
+  "tiempo_eleccion_s": 15,
   "minimapa_s": 10.0,
   "ventana_espera_s": 1.2,
   "popup_s": 4,
@@ -111,5 +111,15 @@
   ],
   "num_ofertas": 3,
   "coste_intermediario_incremento": 20,
-  "conexion_mult": 0.6
+  "conexion_mult": 0.6,
+  "ajuste_coste": {
+    "A": 0,
+    "B": 5
+  },
+  "red": {
+    "puerto": 7777,
+    "gracia_s": 3.0,
+    "timeout_listo_s": 180,
+    "version": 1
+  }
 }

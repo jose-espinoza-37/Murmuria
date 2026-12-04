@@ -27,7 +27,9 @@ murmuria/
 ├── config.json  requirements.txt  README.md
 ├── data/  habitantes · comerciantes · canales · mentiras · cartas_A · cartas_B · textos/textos.json
 ├── src/engine/  config · modelos · creencia · pueblo · condiciones · cartas · partida · informes · bots · registro
-├── src/net/  (Fase 4)    src/ui/  (Fase 3)
+├── main.py
+├── src/ui/  sesion · papel · visuales · escenas · app
+├── src/net/  (Fase 4)
 ├── tests/   tools/ (simular · ritmo · hola_ventana)   docs/ (plan · arte · decisiones)
 ```
 
@@ -38,8 +40,8 @@ murmuria/
 | **0** Preparación | Entorno, esqueleto, config, hola ventana | ✅ (`tools/hola_ventana.py` por probar en tu PC) |
 | **1** Motor del pueblo | Mentira se propaga con tiempo; cartas como datos; resolución simultánea | ✅ |
 | **2** Partida completa en consola | 6 rondas con bots, informes por jugador, final | ✅ **Hito 1** |
-| **3** Interfaz pygame (local) | Se juega en 1 PC | ⏳ siguiente |
-| **4** Red | 2 PCs | ⏳ |
+| **3** Interfaz pygame (local) | Se juega en 1 PC contra un bot | ✅ **Hito 2** |
+| **4** Red | 2 PCs | ⏳ siguiente |
 | **5** Contenido y balance | Textos, más cartas, simulaciones | ⏳ |
 | **6** Arte y sonido (Paper Mario) | Sprites, animaciones, audio | ⏳ |
 | **7** Empaquetado | `.exe` con PyInstaller | ⏳ |
@@ -53,16 +55,18 @@ murmuria/
 
 ## 4. Próximas fases
 
-### Fase 3 — Interfaz pygame (local, estilo papel)
-La UI habla con un objeto `Sesion` (`iniciar_ronda → informe+ofertas`, `elegir`, `responder_popup`, `eventos`).
-Hoy: `SesionLocal` (motor + bot). En la Fase 4: `SesionRed`. La UI no cambia.
-- **3.1** App, escenas (menú, informe, elección, popup, minimapa, resultado, final), temporizador de 12 s y botón.
-  *Papel:* helper `recortar(sprite)` = contorno blanco + sombra.
-- **3.2** Elección: 3 (+1 especial) cartas como hojas; clic/teclas; 2 cartas = normal + especial; coste visible; cartas no pagables atenuadas; sala de espera con consejos.
-- **3.3** Popup del inspector (4 s, si no responde no paga).
-- **3.4** Minimapa de 10 s: casas en 2 filas, habitantes, reproducción de los `eventos` (línea animada, destello al subir de nivel); **A ve rumores (🟡🟠🔴), B ve confianza**. Sin IDs `P1…P12` a la vista.
-- **3.5** Informes, apertura y final con los textos; estado visual de los puestos.
-- **🏁 Hito 2:** partida completa en una PC. Revisión: ¿se lee bien la propagación? ¿12 s alcanzan?
+### Fase 3 — Interfaz pygame local, estilo papel ✅
+Jugar: `python main.py` (menú) · `python main.py --rol A --bot heur --seed 3`.
+Capturas de todas las escenas sin ventana: `python tools/capturas.py A|B [seed]` → `docs/capturas/`.
+
+- **Frontera `Sesion`** (`src/ui/sesion.py`): la UI solo habla con ella (`iniciar_ronda · informe · ofertas · elegir · pasiva · popup · responder · resolver · final`). Una prueba impide que la UI importe `Partida`. En la Fase 4 se añade `SesionRed` con la misma interfaz.
+- **Escenas** (`escenas.py`): Menú · Informe · Elección (4 cartas, 12 s, 1 carta o normal+especial) · Espera · Popup del inspector (4 s, sin respuesta = no paga) · Minimapa (10 s) · Final.
+- **Minimapa con vista filtrada por jugador** (`Partida.vista_minimapa`): A ve rumor (colores, hilos que viajan, destellos, «¡sube!»); B ve solo confianza y sus propios ajustes, **sin hilos ni origen** (probado).
+- **Papel recortado** (`papel.py`, `visuales.py`): contorno blanco + sombra, esquinas irregulares, fondo de cartón, cartas que se despliegan, nota que tiembla (popup), **pasar página** entre escenas. Todo sprite se genera en código (placeholders hasta la Fase 6).
+- Cada carta muestra **nombre, texto de ambiente, efecto claro, coste y riesgo** (campo `efecto` añadido a `cartas_*.json`).
+- Controles: clic o teclas **1-4** (elegir), **Enter/Espacio** (confirmar / continuar), clic en el minimapa = saltar.
+- Pruebas: 57 en total (15 nuevas de UI: 6 partidas completas por la interfaz, tiempo agotado, popup, reglas de selección, B sin hilos, etc.).
+- **🏁 Hito 2:** partida completa en una PC. *Revisión pendiente de ti:* ¿se lee bien la propagación? ¿12 s alcanzan? ¿falta alguna información en el informe?
 
 ### Fase 4 — Red (igual que el plan v1)
 4.1 protocolo JSON por línea (`HELLO · ROL · RONDA · ELEGIR · POPUP · RESP · FIN`, con nº de ronda) · 4.2 host autoritativo (vistas filtradas = `generar_informe`) · 4.3 UI sobre `SesionRed`, IP local, desconexión, 2 instancias en `127.0.0.1`. **🏁 Hito 3:** 2 PCs reales.

@@ -1,4 +1,3 @@
-"""Cartas como datos: carga, validación, costes y sorteo de ofertas (§17)."""
 from .config import cargar_datos
 from .condiciones import REGISTRO, cumple
 from .modelos import Oferta
@@ -24,7 +23,14 @@ def cargar_cartas():
     return cartas
 
 
-def calcular_coste(p, carta, rng):
+def calcular_coste(p, carta, rng, jugador=None):
+    """Coste base de la carta + ajuste fijo por jugador (config 'ajuste_coste')."""
+    base = _coste_base(p, carta, rng)
+    jugador = jugador or ("A" if carta["id"].startswith("A") else "B")
+    return base + p.cfg.get("ajuste_coste", {}).get(jugador, 0)
+
+
+def _coste_base(p, carta, rng):
     s = carta["coste"]
     t = s["t"]
     if t == "fijo":

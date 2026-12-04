@@ -20,7 +20,8 @@
     "negocio": "B",
     "mult": 1.15
    }
-  ]
+  ],
+  "efecto": "6 vecinos al azar confían +12. Tus ventas suben un 15 % esta semana."
  },
  {
   "id": "B2",
@@ -38,7 +39,8 @@
     "a": "todos",
     "valor": 6
    }
-  ]
+  ],
+  "efecto": "Todos los vecinos confían +6."
  },
  {
   "id": "B3",
@@ -56,7 +58,8 @@
     "a": "dudan6",
     "valor": 12
    }
-  ]
+  ],
+  "efecto": "Los 6 vecinos que más dudan confían +12."
  },
  {
   "id": "B4",
@@ -73,7 +76,8 @@
     "efecto": "resistencia",
     "valor": 0.5
    }
-  ]
+  ],
+  "efecto": "Esta semana las mentiras valen la mitad."
  },
  {
   "id": "B5",
@@ -98,7 +102,8 @@
     "efecto": "descredito_A",
     "valor": 3
    }
-  ]
+  ],
+  "efecto": "Hasta 6 vecinos que dudan confían +10. El descrédito de A sube."
  },
  {
   "id": "B6",
@@ -119,7 +124,8 @@
     "efecto": "indicio",
     "valor": 1
    }
-  ]
+  ],
+  "efecto": "Averiguas por qué canal llegó el rumor y reúnes 1 indicio."
  },
  {
   "id": "B7",
@@ -139,7 +145,8 @@
     "efecto": "inspector",
     "modo": "B_contrata"
    }
-  ]
+  ],
+  "efecto": "Necesita 2 indicios. Si A no paga 70, queda delatado en público."
  },
  {
   "id": "B8",
@@ -161,7 +168,8 @@
     "a": "azar6",
     "valor": -8
    }
-  ]
+  ],
+  "efecto": "Ganas 45 monedas, pero 6 vecinos al azar confían 8 menos."
  },
  {
   "id": "B9",
@@ -183,7 +191,8 @@
     "a": "todos",
     "valor": -3
    }
-  ]
+  ],
+  "efecto": "Ganas 65 monedas, pero todos confían 3 menos."
  },
  {
   "id": "B10",
@@ -210,7 +219,8 @@
     "efecto": "bono_proxima",
     "valor": 5
    }
-  ]
+  ],
+  "efecto": "Un comerciante (no Iselda) cierra: te llevas 70 y el 35 % de lo que le queda. La semana siguiente la duda crece."
  },
  {
   "id": "B11",
@@ -235,7 +245,8 @@
    {
     "efecto": "cadena"
    }
-  ]
+  ],
+  "efecto": "Todos los vecinos confían +10."
  },
  {
   "id": "B12",
@@ -255,6 +266,7 @@
    {
     "efecto": "alianza"
    }
-  ]
+  ],
+  "efecto": "Iselda y medio barrio te apoyan: la mitad del pueblo olvida las dudas más rápido."
  }
 ]

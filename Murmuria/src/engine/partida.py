@@ -1,4 +1,3 @@
-"""Partida de Murmuria: el motor completo (reglas puras, sin pygame ni socket)."""
 import random
 from dataclasses import dataclass, field
 from typing import Dict, List
@@ -116,12 +115,12 @@ class Partida:
         for n in self.npc_vivos():
             if n.dinero <= n.umbral_quiebra:
                 n.activo = False
-                if n.id == "Iselda":
+                if n.id == "Iselda" and n.aliada:       # solo si juega la alianza (B12)
                     B.dinero += n.dinero
                     self._iselda_quebro_ahora = True
                     self.avisos["B"].append(self.textos["avisos"]["iselda_quiebra"])
-                    self.log.add("Iselda quiebra: %d monedas pasan a B" % n.dinero)
-                else:
+                    self.log.add("Iselda (aliada) quiebra: %d monedas pasan a B" % n.dinero)
+                else:                                    # Iselda sin alianza = un NPC más
                     A.dinero += n.dinero // 2
                     self.log.add("%s quiebra: A recibe %d" % (n.nombre, n.dinero // 2))
                 n.dinero, n.aliada = 0, False
@@ -366,12 +365,14 @@ class Partida:
                     h.L_dir += max(0, op["valor"] - h.L)
                 else:
                     h.G_B += op["valor"]
+        ajustes = [{"t": 0.3, "tipo": "ajuste", "a": h.id, "dir": round(h.L_dir, 1), "G": round(h.G_B, 1)}
+                   for h in self.habitantes if h.L_dir or h.G_B]
         sembras = []
         for s in r.siembras:
             can = self.canales[s["canal"]]
             b = base_directa(can["F"], can["mult"], m.rho, r.D_A0, m.A_delatado, c)
             sembras.append(Siembra(s["uid"], s["mentira"], s["canal"], s["n"], can["genero"], b))
-        eventos = propagar(self.habitantes, sembras, c, self.rng)
+        eventos = sorted(ajustes + propagar(self.habitantes, sembras, c, self.rng), key=lambda e: e["t"])
         L_prev = {h.id: h.L for h in self.habitantes}
         for h in self.habitantes:
             h.L = _clamp(h.L + h.L_mentira() - h.G_B)
@@ -497,7 +498,7 @@ class Partida:
                              "alcanzados": sum(1 for h in self.habitantes if h.Lm.get(s["uid"], 0) > 0)})
         self.ultimo = {"ronda": r.n, "compras": comp, "suministros": sumin, "niveles": niv,
                        "mentiras": mentiras, "rojos": len(rojos), "Lmed_final": self.L_media(),
-                       "eventos": eventos}
+                       "eventos": eventos, "L0": L_inicio, "L1": {h.id: h.L for h in self.habitantes}}
         self._log_ronda(r, eventos, comp, sumin, niv)
         m.rho = 0.0
         if m.ronda >= self.cfg["rondas"]:
@@ -542,6 +543,30 @@ class Partida:
             res, motivo, p["S"], p["E"], p["R"], A.dinero, B.dinero))
 
     # ------------------------------------------------------------------ helpers
+    def vista_minimapa(self, jugador):
+        """Lo que cada jugador puede ver del minimapa (la UI solo reproduce esto).
+        A: rumor (L), hilos de contagio y sus efectos directos.
+        B: solo confianza (T=100-L) y sus propios ajustes; sin origen ni hilos."""
+        u = self.ultimo
+        base = {"duracion": self.cfg["minimapa_s"], "ronda": u["ronda"],
+                "viaje": self.cfg["propagacion"]["viaje_s"],
+                "genero": {h.id: h.genero for h in self.habitantes}}
+        if jugador == "A":
+            ev = []
+            for e in u["eventos"]:
+                if e["tipo"] in ("contacto", "cierre", "ignorado"):
+                    ev.append(dict(e))
+                elif e["tipo"] == "ajuste" and e["dir"]:
+                    ev.append({"t": e["t"], "tipo": "ajuste", "a": e["a"], "delta": e["dir"]})
+            base.update(vista="rumor", V0=dict(u["L0"]), V1=dict(u["L1"]), eventos=ev,
+                        vecinos={h.id: [j for j, _ in h.vecinos] for h in self.habitantes})
+        else:
+            ev = [{"t": e["t"], "tipo": "ajuste", "a": e["a"], "delta": e["G"]}
+                  for e in u["eventos"] if e["tipo"] == "ajuste" and e["G"]]
+            base.update(vista="confianza", V0={i: 100 - v for i, v in u["L0"].items()},
+                        V1={i: 100 - v for i, v in u["L1"].items()}, eventos=ev, vecinos={})
+        return base
+
     def informes(self):
         from .informes import generar_informe
         return {j: generar_informe(self, j) for j in JUG}
