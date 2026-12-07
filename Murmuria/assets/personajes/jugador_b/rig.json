@@ -1,0 +1,485 @@
+{
+ "id": "jugador_b",
+ "nombre": "Comerciante (provisional)",
+ "generado": true,
+ "borde": 2,
+ "alto_ref": 380,
+ "ancho_ref": 200,
+ "sombra": [
+  110,
+  24
+ ],
+ "partes": [
+  {
+   "id": "pierna_izq",
+   "padre": null,
+   "pos": [
+    -26,
+    -88
+   ],
+   "z": 1,
+   "pivote": [
+    24,
+    8
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      2,
+      2,
+      48,
+      94
+     ]
+    }
+   }
+  },
+  {
+   "id": "pierna_der",
+   "padre": null,
+   "pos": [
+    26,
+    -88
+   ],
+   "z": 1,
+   "pivote": [
+    24,
+    8
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      54,
+      2,
+      48,
+      94
+     ]
+    }
+   }
+  },
+  {
+   "id": "torso",
+   "padre": null,
+   "pos": [
+    0,
+    -84
+   ],
+   "z": 3,
+   "pivote": [
+    64,
+    124
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      106,
+      2,
+      128,
+      128
+     ]
+    }
+   }
+  },
+  {
+   "id": "serape",
+   "padre": "torso",
+   "pos": [
+    0,
+    -118
+   ],
+   "z": 4,
+   "pivote": [
+    32,
+    4
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      238,
+      2,
+      64,
+      56
+     ]
+    }
+   }
+  },
+  {
+   "id": "brazo_der",
+   "padre": "torso",
+   "pos": [
+    62,
+    -112
+   ],
+   "z": 5,
+   "pivote": [
+    20,
+    10
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      306,
+      2,
+      40,
+      112
+     ]
+    }
+   }
+  },
+  {
+   "id": "brazo_izq",
+   "padre": "torso",
+   "pos": [
+    -62,
+    -112
+   ],
+   "z": 5.2,
+   "pivote": [
+    20,
+    10
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      350,
+      2,
+      40,
+      112
+     ]
+    }
+   }
+  },
+  {
+   "id": "cabeza",
+   "padre": "torso",
+   "pos": [
+    0,
+    -118
+   ],
+   "z": 6,
+   "pivote": [
+    80,
+    134
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      394,
+      2,
+      160,
+      144
+     ]
+    }
+   }
+  },
+  {
+   "id": "ojos",
+   "padre": "cabeza",
+   "pos": [
+    0,
+    -64
+   ],
+   "z": 7,
+   "pivote": [
+    64,
+    22
+   ],
+   "defecto": "abiertos",
+   "imagenes": {
+    "abiertos": {
+     "atlas": "atlas.png",
+     "rect": [
+      558,
+      2,
+      128,
+      44
+     ]
+    },
+    "muy_abiertos": {
+     "atlas": "atlas.png",
+     "rect": [
+      690,
+      2,
+      128,
+      44
+     ]
+    },
+    "cerrados": {
+     "atlas": "atlas.png",
+     "rect": [
+      822,
+      2,
+      128,
+      44
+     ]
+    },
+    "felices": {
+     "atlas": "atlas.png",
+     "rect": [
+      2,
+      154,
+      128,
+      44
+     ]
+    },
+    "molestos": {
+     "atlas": "atlas.png",
+     "rect": [
+      134,
+      154,
+      128,
+      44
+     ]
+    },
+    "tristes": {
+     "atlas": "atlas.png",
+     "rect": [
+      266,
+      154,
+      128,
+      44
+     ]
+    },
+    "malvados": {
+     "atlas": "atlas.png",
+     "rect": [
+      398,
+      154,
+      128,
+      44
+     ]
+    },
+    "confiados": {
+     "atlas": "atlas.png",
+     "rect": [
+      530,
+      154,
+      128,
+      44
+     ]
+    }
+   }
+  },
+  {
+   "id": "boca",
+   "padre": "cabeza",
+   "pos": [
+    0,
+    -22
+   ],
+   "z": 7,
+   "pivote": [
+    55,
+    28
+   ],
+   "defecto": "neutra",
+   "imagenes": {
+    "neutra": {
+     "atlas": "atlas.png",
+     "rect": [
+      662,
+      154,
+      110,
+      56
+     ]
+    },
+    "sonrisa": {
+     "atlas": "atlas.png",
+     "rect": [
+      776,
+      154,
+      110,
+      56
+     ]
+    },
+    "risa": {
+     "atlas": "atlas.png",
+     "rect": [
+      890,
+      154,
+      110,
+      56
+     ]
+    },
+    "triste": {
+     "atlas": "atlas.png",
+     "rect": [
+      2,
+      218,
+      110,
+      56
+     ]
+    },
+    "miedo": {
+     "atlas": "atlas.png",
+     "rect": [
+      116,
+      218,
+      110,
+      56
+     ]
+    },
+    "malvada": {
+     "atlas": "atlas.png",
+     "rect": [
+      230,
+      218,
+      110,
+      56
+     ]
+    },
+    "molesta": {
+     "atlas": "atlas.png",
+     "rect": [
+      344,
+      218,
+      110,
+      56
+     ]
+    },
+    "habla": {
+     "atlas": "atlas.png",
+     "rect": [
+      458,
+      218,
+      110,
+      56
+     ]
+    }
+   }
+  },
+  {
+   "id": "bigote",
+   "padre": "cabeza",
+   "pos": [
+    0,
+    -38
+   ],
+   "z": 7.5,
+   "pivote": [
+    50,
+    14
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      572,
+      218,
+      100,
+      28
+     ]
+    }
+   }
+  },
+  {
+   "id": "cejas",
+   "padre": "cabeza",
+   "pos": [
+    0,
+    -84
+   ],
+   "z": 8,
+   "pivote": [
+    70,
+    15
+   ],
+   "defecto": "neutras",
+   "imagenes": {
+    "neutras": {
+     "atlas": "atlas.png",
+     "rect": [
+      676,
+      218,
+      140,
+      30
+     ]
+    },
+    "enojadas": {
+     "atlas": "atlas.png",
+     "rect": [
+      820,
+      218,
+      140,
+      30
+     ]
+    },
+    "tristes": {
+     "atlas": "atlas.png",
+     "rect": [
+      2,
+      282,
+      140,
+      30
+     ]
+    },
+    "alzadas": {
+     "atlas": "atlas.png",
+     "rect": [
+      146,
+      282,
+      140,
+      30
+     ]
+    },
+    "malvadas": {
+     "atlas": "atlas.png",
+     "rect": [
+      290,
+      282,
+      140,
+      30
+     ]
+    },
+    "confiadas": {
+     "atlas": "atlas.png",
+     "rect": [
+      434,
+      282,
+      140,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "id": "sombrero",
+   "padre": "cabeza",
+   "pos": [
+    0,
+    -110
+   ],
+   "z": 9,
+   "pivote": [
+    112,
+    84
+   ],
+   "defecto": "normal",
+   "imagenes": {
+    "normal": {
+     "atlas": "atlas.png",
+     "rect": [
+      578,
+      282,
+      224,
+      104
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -38,6 +38,27 @@ class Lector:
         return out
 
 
+def no_nativo_json(obj, ruta="msg"):
+    """Devuelve la lista de lugares donde `obj` NO sobreviviría intacto a JSON (claves que no son texto,
+    tuplas, conjuntos, floats raros...). Vacía = seguro de enviar. Úsalo en pruebas."""
+    malos = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if not isinstance(k, str):
+                malos.append("%s: clave %r (%s) no es texto" % (ruta, k, type(k).__name__))
+            malos += no_nativo_json(v, "%s.%s" % (ruta, k))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            malos += no_nativo_json(v, "%s[%d]" % (ruta, i))
+    elif isinstance(obj, (tuple, set, frozenset)):
+        malos.append("%s: %s se convierte en lista" % (ruta, type(obj).__name__))
+    elif isinstance(obj, float) and (obj != obj or obj in (float("inf"), float("-inf"))):
+        malos.append("%s: float no finito" % ruta)
+    elif not isinstance(obj, (str, int, float, bool, type(None))):
+        malos.append("%s: tipo %s no es JSON" % (ruta, type(obj).__name__))
+    return malos
+
+
 def enviar(sock, msg):
     sock.sendall(codificar(msg))
 

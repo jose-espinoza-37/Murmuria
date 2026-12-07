@@ -1,4 +1,6 @@
+"""Partida de Murmuria: el motor completo (reglas puras, sin pygame ni socket)."""
 import random
+import zlib
 from dataclasses import dataclass, field
 from typing import Dict, List
 
@@ -54,10 +56,23 @@ class Partida:
         self.avisos = {"A": [], "B": []}        # vigentes (informe de esta ronda)
         self._pend = {"A": [], "B": []}         # para el informe de la ronda siguiente
         self.ultimo = None                      # resumen de la ronda anterior
+        self.jugadas = []                       # (ronda, jugador, [ids]) para estadísticas
         self._iselda_quebro_ahora = False
         self.log.add("=== MURMURIA · seed=%s · B=%s ===" % (seed, self.nombre_B))
 
     # ------------------------------------------------------------ utilidades
+    def variante(self, clave, opciones, extra=""):
+        """Elige una frase de una lista de forma determinista (semilla+clave+ronda) SIN tocar self.rng,
+        así variar los textos nunca cambia el desarrollo de una partida."""
+        if isinstance(opciones, str):
+            return opciones
+        k = zlib.crc32(("%s|%s|%s|%s" % (self.seed, clave, self.mundo.ronda, extra)).encode("utf-8"))
+        return opciones[k % len(opciones)]
+
+    def aviso(self, clave, **fmt):
+        txt = self.variante("aviso:" + clave, self.textos["avisos"][clave], repr(sorted(fmt.items())))
+        return txt.format(**fmt) if fmt else txt
+
     def L_media(self):
         return sum(h.L for h in self.habitantes) / len(self.habitantes)
 
@@ -67,6 +82,20 @@ class Partida:
         E = _clamp((d - p["delta0"]) / p["E_div"], -100, 100)
         R = (self.L_media() - 50) * 2
         return {"E": E, "R": R, "S": p["w_E"] * E + p["w_R"] * R}
+
+    def marcador(self):
+        """Quién va ganando, en 5 estados (siempre suma 6; basta calcular A y B = 6 - A):
+        1) 3-3 empate · 2) A 4-2 · 3) A 5-1 · 4) B 4-2 (A=2) · 5) B 5-1 (A=1).
+        Sale de la puntuación provisional S; la primera semana arranca en 3-3 (aún no pasó nada)."""
+        m = self.cfg["marcador"]
+        S = self.puntuacion()["S"]
+        if (m.get("inicio_empate") and self.mundo.ronda <= 1) or abs(S) <= m["leve"]:
+            estado, a = 1, 3
+        elif S > 0:
+            estado, a = (3, 5) if S > m["fuerte"] else (2, 4)
+        else:
+            estado, a = (5, 1) if -S > m["fuerte"] else (4, 2)
+        return {"estado": estado, "A": a, "B": 6 - a}
 
     def casi_empate(self):
         lo, hi = self.cfg["casi_empate"]
@@ -118,14 +147,14 @@ class Partida:
                 if n.id == "Iselda" and n.aliada:       # solo si juega la alianza (B12)
                     B.dinero += n.dinero
                     self._iselda_quebro_ahora = True
-                    self.avisos["B"].append(self.textos["avisos"]["iselda_quiebra"])
+                    self.avisos["B"].append(self.aviso("iselda_quiebra"))
                     self.log.add("Iselda (aliada) quiebra: %d monedas pasan a B" % n.dinero)
                 else:                                    # Iselda sin alianza = un NPC más
                     A.dinero += n.dinero // 2
                     self.log.add("%s quiebra: A recibe %d" % (n.nombre, n.dinero // 2))
                 n.dinero, n.aliada = 0, False
                 for j in JUG:
-                    self.avisos[j].append(self.textos["avisos"]["quiebra_npc"].format(nombre=n.nombre))
+                    self.avisos[j].append(self.aviso("quiebra_npc", nombre=n.nombre))
         return False
 
     def _arrastre(self):
@@ -162,6 +191,7 @@ class Partida:
         for o in sel:   # el coste se descuenta al confirmar (§2.2)
             self.negocios[jugador].dinero -= o.coste
         r.elecciones[jugador] = sel
+        self.jugadas.append((self.mundo.ronda, jugador, list(ids)))
         self.log.add("%s elige %s (caja %d)" % (jugador, "+".join(ids), self.negocios[jugador].dinero))
 
     def pasiva(self, jugador):
@@ -249,7 +279,7 @@ class Partida:
             if not b_paga:
                 self._encolar_siembra("inspector", "irregularidad")
             self.mundo.usos["inspector"] = usos + 1
-            self._aviso("A", self.textos["avisos"]["pago_inspector"])
+            self._aviso("A", self.aviso("pago_inspector"))
         else:
             monto = ins["exigencia_a_A"]
             A = self.negocios["A"]
@@ -325,7 +355,7 @@ class Partida:
         r.forzadas.append(t.id)
         self.log.add("%s: %s se lleva %d (+%d) de %s, que quiebra" % (of.id, ef["para"], toma, extra, t.nombre))
         for k in JUG:
-            self._aviso(k, self.textos["avisos"]["quiebra_npc"].format(nombre=t.nombre))
+            self._aviso(k, self.aviso("quiebra_npc", nombre=t.nombre))
 
     def _ef_tributo(self, j, of, ef):
         self.ronda.tributo = self.cfg["golpe"]["tributo"]
@@ -472,12 +502,12 @@ class Partida:
             self.mundo.D_A += self.cfg["descredito"]["delacion"]
             m.A_delatado = True
             m.forzar_A11 = True
-            self._aviso("ambos", self.textos["avisos"]["delacion"])
+            self._aviso("ambos", self.aviso("delacion"))
             self.log.add("DELACIÓN (%s)" % why)
         rojo = self.cfg["pesos"]["rojo"]
         rojos = [h.id for h in self.habitantes if h.L >= rojo and L_inicio[h.id] < rojo]
         if rojos:
-            self._aviso("A", self.textos["avisos"]["rojo_A"])
+            self._aviso("A", self.aviso("rojo_A"))
         if r.revelar_canal:
             canal = r.siembras[-1]["canal"] if r.siembras else m.ultimo_canal
             if canal is None:
@@ -546,11 +576,12 @@ class Partida:
     def vista_minimapa(self, jugador):
         """Lo que cada jugador puede ver del minimapa (la UI solo reproduce esto).
         A: rumor (L), hilos de contagio y sus efectos directos.
-        B: solo confianza (T=100-L) y sus propios ajustes; sin origen ni hilos."""
+        B: solo confianza (T=100-L) y sus propios ajustes; sin origen ni hilos.
+        FORMATO JSON-NATIVO: nada de diccionarios con claves numéricas (JSON las convierte en texto);
+        los habitantes van como lista de registros {id, genero, V0, V1, vecinos}."""
         u = self.ultimo
         base = {"duracion": self.cfg["minimapa_s"], "ronda": u["ronda"],
-                "viaje": self.cfg["propagacion"]["viaje_s"],
-                "genero": {h.id: h.genero for h in self.habitantes}}
+                "viaje": self.cfg["propagacion"]["viaje_s"]}
         if jugador == "A":
             ev = []
             for e in u["eventos"]:
@@ -558,13 +589,16 @@ class Partida:
                     ev.append(dict(e))
                 elif e["tipo"] == "ajuste" and e["dir"]:
                     ev.append({"t": e["t"], "tipo": "ajuste", "a": e["a"], "delta": e["dir"]})
-            base.update(vista="rumor", V0=dict(u["L0"]), V1=dict(u["L1"]), eventos=ev,
-                        vecinos={h.id: [j for j, _ in h.vecinos] for h in self.habitantes})
+            base["vista"] = "rumor"
+            base["habitantes"] = [{"id": h.id, "genero": h.genero, "V0": u["L0"][h.id], "V1": u["L1"][h.id],
+                                   "vecinos": [j for j, _ in h.vecinos]} for h in self.habitantes]
         else:
             ev = [{"t": e["t"], "tipo": "ajuste", "a": e["a"], "delta": e["G"]}
                   for e in u["eventos"] if e["tipo"] == "ajuste" and e["G"]]
-            base.update(vista="confianza", V0={i: 100 - v for i, v in u["L0"].items()},
-                        V1={i: 100 - v for i, v in u["L1"].items()}, eventos=ev, vecinos={})
+            base["vista"] = "confianza"
+            base["habitantes"] = [{"id": h.id, "genero": h.genero, "V0": 100 - u["L0"][h.id],
+                                   "V1": 100 - u["L1"][h.id], "vecinos": []} for h in self.habitantes]
+        base["eventos"] = ev
         return base
 
     def informes(self):
@@ -585,11 +619,3 @@ class Partida:
             self.resolver()
         return self.final
 
-
-def _rng_texto(self, opciones):
-    """Elige una frase sin consumir el RNG del juego (no altera la partida)."""
-    return opciones[hash(tuple(opciones)) % len(opciones) if len(opciones) == 1 else
-                    (self.mundo.ronda * 7 + len(opciones)) % len(opciones)]
-
-
-Partida.rng_texto = _rng_texto

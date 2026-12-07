@@ -7,9 +7,8 @@ import time
 from pathlib import Path
 
 from engine.config import cargar_config
-from engine.informes import generar_informe
 from engine.partida import Partida
-from engine.vistas import datos_inicio, final_de, negocios_de, ofertas_de
+from engine.vistas import msg_final, msg_resultado, msg_ronda, msg_start
 from .protocolo import Lector, enviar
 
 OPUESTO = {"A": "B", "B": "A"}
@@ -172,16 +171,15 @@ class Servidor:
         cfg, rd = self.cfg, self.cfg["red"]
         p = self.p = Partida(cfg=cfg, seed=self.seed)
         for rol in ("A", "B"):
-            self._enviar(rol, dict(datos_inicio(p, rol), t="START"))
+            self._enviar(rol, msg_start(p, rol))
         while True:
             if not p.iniciar_ronda():
                 for rol in ("A", "B"):
-                    self._enviar(rol, {"t": "FINAL", "final": final_de(p, rol)})
+                    self._enviar(rol, msg_final(p, rol))
                 return
             r = p.mundo.ronda
             for rol in ("A", "B"):
-                self._enviar(rol, {"t": "RONDA", "r": r, "informe": generar_informe(p, rol),
-                                   "ofertas": ofertas_de(p, rol)})
+                self._enviar(rol, msg_ronda(p, rol))
             self._recoger({"LISTO"}, {"A", "B"}, rd["timeout_listo_s"], r)   # ambos leyeron el informe
             for rol in ("A", "B"):
                 self._enviar(rol, {"t": "EMPIEZA", "r": r, "tiempo": cfg["tiempo_eleccion_s"]})
@@ -204,9 +202,8 @@ class Servidor:
                 p.responder(pop.jugador, bool(resp.get(pop.jugador, {}).get("paga", False)))
             p.resolver()
             for rol in ("A", "B"):
-                self._enviar(rol, {"t": "RESULTADO", "r": r, "vista": p.vista_minimapa(rol),
-                                   "negocios": negocios_de(p, rol)})
+                self._enviar(rol, msg_resultado(p, rol))
             if p.terminada:
                 for rol in ("A", "B"):
-                    self._enviar(rol, {"t": "FINAL", "final": final_de(p, rol)})
+                    self._enviar(rol, msg_final(p, rol))
                 return

@@ -1,3 +1,4 @@
+"""Aplicación pygame de Murmuria (local contra bot, o en red entre dos PCs)."""
 import os
 import sys
 from pathlib import Path
@@ -7,12 +8,15 @@ from . import tema as T
 from . import papel as P
 from .escenas import Menu, Informe, Sala, ErrorRed, Final, MenuRed, UnirseIP
 from .sesion import SesionLocal
+from visual import reacciones
+from visual.marcador import MarcadorVisual
+from visual.recursos import RecursosVisuales
 
 _ARCH_IP = Path.home() / ".murmuria_ip"
 
 
 class App:
-    def __init__(self, bot="heur", seed=None, headless=False, cfg=None):
+    def __init__(self, bot="heur", seed=None, headless=False, cfg=None, visual=None):
         pygame.init()
         pygame.display.set_caption("Murmuria")
         flags = 0 if headless else (pygame.SCALED | pygame.RESIZABLE)
@@ -25,10 +29,40 @@ class App:
         self.mouse = (0, 0)
         self.headless = headless
         self.ultima_ip = self._leer_ip()
+        self.visual = visual or RecursosVisuales()
+        self.avatares = {}
+        self.marc = None                    # último marcador (1..5) recibido en un informe
+        self.marcador_visual = MarcadorVisual()
         self.escena = Menu(self)
         self.trans = None
         self.dibujar_activo = True          # las pruebas de lógica lo apagan para ir rápido
         self.ultimo = pygame.Surface((T.W, T.H))
+
+    # ---- personajes (rig de recortes) y marcador
+    def avatar(self, rol):
+        """El personaje de 'A' o 'B' (se crea una vez y se reutiliza en todas las escenas)."""
+        if rol not in self.avatares:
+            self.avatares[rol] = self.visual.personaje("jugador_a" if rol == "A" else "jugador_b",
+                                                       semilla=1 if rol == "A" else 2)
+        return self.avatares[rol]
+
+    def poner_marcador(self, marc):
+        """Guarda el marcador y hace que ambos personajes reaccionen a cómo va la partida."""
+        self.marc = marc
+        for r in "AB":
+            self.avatar(r).poner_estado(reacciones.por_marcador(self.visual, r, marc["estado"]))
+
+    def estado_base(self, rol):
+        return reacciones.por_marcador(self.visual, rol, self.marc["estado"]) if self.marc else "neutral"
+
+    def reaccionar(self, rol, evento, duracion=2.0):
+        est = reacciones.por_evento(self.visual, rol, evento)
+        if est:
+            self.avatar(rol).poner_estado(est, duracion)
+
+    def dibujar_marcador(self, s, rect=(1058, 64, 204, 40)):
+        if self.marc:
+            self.marcador_visual.dibujar(s, rect, self.marc, self.avatar("A").icono(36), self.avatar("B").icono(36))
 
     # ---- IP recordada
     def _leer_ip(self):
@@ -84,6 +118,7 @@ class App:
         if self.servidor is not None:
             self.servidor.detener()
         self.sesion, self.servidor, self._error_mostrado = None, None, False
+        self.marc = None
 
     def volver_menu(self):
         self.cerrar_red()
@@ -101,6 +136,10 @@ class App:
         if not self.headless:
             self.mouse = pygame.mouse.get_pos()
         self._vigilar_error()
+        for av in self.avatares.values():
+            av.actualizar(dt)
+        if self.marc:
+            self.marcador_visual.actualizar(dt, self.marc)
         if self.trans and self.trans.activa:
             self.trans.avanzar(dt)
         else:

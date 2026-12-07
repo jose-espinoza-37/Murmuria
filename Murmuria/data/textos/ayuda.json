@@ -1,0 +1,50 @@
+[
+ {
+  "rol": null,
+  "titulo": "La idea",
+  "texto": [
+   "Seis semanas en la plaza de un pueblo. Dos rivales: Don Aurelio (A), que quiere hundir al comerciante honrado con rumores, y el comerciante (B), que quiere conservar la confianza de los vecinos.",
+   "Al final gana quien tenga más dinero y más opinión del pueblo. Si tu caja baja del mínimo, tu negocio quiebra y pierdes en el acto.",
+   "Hay 12 vecinos. Cada uno tiene un nivel de duda hacia B, de 0 a 100. Cuanto más duda, más compra donde A y menos donde B."
+  ]
+ },
+ {
+  "rol": null,
+  "titulo": "Cada semana",
+  "texto": [
+   "1. Lees el informe.   2. Eliges una carta (15 s). Si no eliges, atiendes el negocio sin hacer nada.",
+   "3. Si toca, el inspector te pide dinero: tienes 4 s para pagar o no.",
+   "4. La plaza se mueve durante 10 s: los rumores y las buenas acciones corren de vecino en vecino.",
+   "5. Los vecinos compran, se pagan los suministros, y empieza la semana siguiente. Cada semana, el pueblo olvida un poco."
+  ]
+ },
+ {
+  "rol": "A",
+  "titulo": "Si eres Don Aurelio",
+  "texto": [
+   "Tus mentiras viajan por mensajeros: la vecina chismosa (mujeres), el barbero (hombres) y el boticario (todos, el más creíble). Cuantas más veces uses al mismo, más cuesta; a la tercera vez te delatan.",
+   "Una persona empieza a dudar en amarillo (30), cree con fuerza en naranja (55) y da el rumor por cierto en rojo (80). Los que ya dudan lo cuentan a sus vecinos.",
+   "Tu descrédito (D) crece con cada mentira y las hace valer menos. Delatado, tus mentiras pierden fuerza y llegan a menos gente. Las evidencias no te delatan, pero llegan a pocos.",
+   "Quiebras a partir de 90 monedas."
+  ]
+ },
+ {
+  "rol": "B",
+  "titulo": "Si eres el comerciante",
+  "texto": [
+   "Tus cartas devuelven confianza a los vecinos: a unos al azar, a todos, o a los que más dudan. El cartel «Aquí no se miente» hace que las mentiras de la semana valgan la mitad.",
+   "Preguntar en la taberna te dice por qué canal corre el rumor y te da indicios. Con dos indicios puedes contratar al inspector contra A: si A no paga, queda delatado ante todo el pueblo.",
+   "Las jugadas sucias te dan dinero pero cuestan confianza. Con el tiempo puede aparecer una historia con Iselda: si te alías con ella, el pueblo olvida las dudas más rápido.",
+   "Quiebras a partir de 50 monedas."
+  ]
+ },
+ {
+  "rol": null,
+  "titulo": "Dinero y final",
+  "texto": [
+   "Cada semana se hacen 36 compras (3 por vecino). Se reparten entre los comerciantes del pueblo, A y B. Si el pueblo entra en pánico (duda media de 65 o más), solo compra una vez cada uno.",
+   "Cada comerciante paga suministros cada semana. Si el negocio baja del mínimo, quiebra.",
+   "Tras la sexta semana se suma tu ventaja de dinero y cuánto desconfía el pueblo de B. Si la diferencia es corta, es empate."
+  ]
+ }
+]

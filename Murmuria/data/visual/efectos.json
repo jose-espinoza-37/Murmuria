@@ -1,0 +1,32 @@
+{
+ "rayo_mentira": {
+  "archivo": "efectos/rayo_mentira.png",
+  "frames": 6,
+  "fps": 16,
+  "loop": true
+ },
+ "destello_sube": {
+  "archivo": "efectos/destello_sube.png",
+  "frames": 6,
+  "fps": 14,
+  "loop": false
+ },
+ "pulso_cierre": {
+  "archivo": "efectos/pulso_cierre.png",
+  "frames": 6,
+  "fps": 12,
+  "loop": false
+ },
+ "confianza_mas": {
+  "archivo": "efectos/confianza_mas.png",
+  "frames": 6,
+  "fps": 12,
+  "loop": false
+ },
+ "confianza_menos": {
+  "archivo": "efectos/confianza_menos.png",
+  "frames": 6,
+  "fps": 12,
+  "loop": false
+ }
+}

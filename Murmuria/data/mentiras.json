@@ -1,18 +1,62 @@
 {
-  "producto_mal_estado": {"nombre":"Producto en mal estado",
-    "amarillo":"Dicen que la fruta de B llegó pasada.",
-    "naranja":"Cuentan que a alguien le cayó mal lo que compró donde B.",
-    "rojo":"«¡Intoxicó a una familia entera!» Ya nadie quiere entrar donde B."},
-  "escasez": {"nombre":"Escasez",
-    "amarillo":"Se comenta que a B le faltan cosas en el mostrador.",
-    "naranja":"Dicen que B ya no consigue proveedor y vende lo que le sobra.",
-    "rojo":"«¡B va a cerrar, no tiene nada!» El rumor se volvió certeza."},
-  "robo": {"nombre":"Robo",
-    "amarillo":"Alguien murmura que B da menos de lo que cobra.",
-    "naranja":"Se dice que B alteró la balanza más de una vez.",
-    "rojo":"«¡B es un ladrón!» Lo repiten como un hecho."},
-  "irregularidad": {"nombre":"Irregularidad",
-    "amarillo":"Se oye que el inspector fue a ver a B.",
-    "naranja":"Dicen que B tiene papeles en regla… dudosos.",
-    "rojo":"«¡Lo van a clausurar!» Nadie duda ya de la acusación."}
+ "producto_mal_estado": {
+  "nombre": "Producto en mal estado",
+  "amarillo": [
+   "Dicen que la fruta de B llegó pasada.",
+   "Alguien cree haber visto manchas en la mercancía de B."
+  ],
+  "naranja": [
+   "Cuentan que a alguien le cayó mal lo que compró donde B.",
+   "Se dice que varios vecinos se sintieron mal tras comprarle a B."
+  ],
+  "rojo": [
+   "«¡Intoxicó a una familia entera!» Ya nadie quiere entrar donde B.",
+   "«¡Envenena a la gente!» Lo repiten como un hecho."
+  ]
+ },
+ "escasez": {
+  "nombre": "Escasez",
+  "amarillo": [
+   "Se comenta que a B le faltan cosas en el mostrador.",
+   "Dicen que los estantes de B se ven más vacíos."
+  ],
+  "naranja": [
+   "Dicen que B ya no consigue proveedor y vende lo que le sobra.",
+   "Corre que B no tiene con qué abastecerse."
+  ],
+  "rojo": [
+   "«¡B va a cerrar, no tiene nada!» El rumor se volvió certeza.",
+   "«¡Ya no le queda mercancía!» Nadie duda de que se hunde."
+  ]
+ },
+ "robo": {
+  "nombre": "Robo",
+  "amarillo": [
+   "Alguien murmura que B da menos de lo que cobra.",
+   "Se dice que el peso de B no es tan justo."
+  ],
+  "naranja": [
+   "Se dice que B alteró la balanza más de una vez.",
+   "Varios coinciden: B cobra de más."
+  ],
+  "rojo": [
+   "«¡B es un ladrón!» Lo repiten como un hecho.",
+   "«¡Nos ha estado robando!» La plaza lo da por cierto."
+  ]
+ },
+ "irregularidad": {
+  "nombre": "Irregularidad",
+  "amarillo": [
+   "Se oye que el inspector fue a ver a B.",
+   "Alguien vio al inspector entrar al puesto de B."
+  ],
+  "naranja": [
+   "Dicen que B tiene papeles en regla… dudosos.",
+   "Se comenta que B esconde algo ante el inspector."
+  ],
+  "rojo": [
+   "«¡Lo van a clausurar!» Nadie duda ya de la acusación.",
+   "«¡B está fuera de la ley!» El pueblo lo da por hecho."
+  ]
+ }
 }

@@ -1,8 +1,10 @@
+"""Escenas de la interfaz. La UI solo habla con `app.sesion` (ver sesion.py)."""
 import math
 import pygame
 from . import tema as T
 from . import papel as P
 from . import visuales as V
+from visual import reacciones
 
 
 # ------------------------------------------------------------------ utilidades
@@ -48,7 +50,8 @@ class Menu(Escena):
         self.b_b = P.Boton((340, 396, 600, 60), "Jugar como comerciante (el que sufre)")
         self.b_red = P.Boton((340, 466, 600, 60), "Partida en red (2 PCs)", T.DORADO)
         self.b_bot = P.Boton((340, 536, 600, 50), "", tam=26)
-        self.b_salir = P.Boton((540, 604, 200, 52), "Salir", tam=30)
+        self.b_ayuda = P.Boton((340, 604, 290, 52), "Cómo jugar", tam=30)
+        self.b_salir = P.Boton((650, 604, 290, 52), "Salir", tam=30)
         self._actualizar_bot()
 
     def _actualizar_bot(self):
@@ -66,6 +69,8 @@ class Menu(Escena):
             elif self.b_bot.clic(e.pos):
                 self.app.bot = "azar" if self.app.bot == "heur" else "heur"
                 self._actualizar_bot()
+            elif self.b_ayuda.clic(e.pos):
+                self.sig = Ayuda(self.app, lambda: Menu(self.app))
             elif self.b_salir.clic(e.pos):
                 self.app.salir = True
 
@@ -81,11 +86,12 @@ class Menu(Escena):
         titulo.blit(t, (titulo.get_width() // 2 - 380, titulo.get_height() // 2 - 105))
         titulo = pygame.transform.rotozoom(titulo, ang, 1.0)
         s.blit(titulo, ((T.W - titulo.get_width()) // 2, 60))
-        for i, g in enumerate(("H", "M", "H", "M", "H")):   # figuritas decorativas
-            f = V.figura(g)
-            y = 316 + math.sin(self.t * 2 + i) * 4
-            s.blit(f, (60 + i * 46, y - 20)); s.blit(f, (990 + i * 46, y - 20))
-        for b in (self.b_a, self.b_b, self.b_red, self.b_bot, self.b_salir):
+        a, b = self.app.avatar("A"), self.app.avatar("B")
+        a.poner_estado("malvado" if self.b_a.rect.collidepoint(self.app.mouse) else "confiado")
+        b.poner_estado("feliz" if self.b_b.rect.collidepoint(self.app.mouse) else "neutral")
+        a.dibujar(s, (170, 704), 0.62)
+        b.dibujar(s, (1110, 704), 0.62, flip=True)
+        for b in (self.b_a, self.b_b, self.b_red, self.b_bot, self.b_ayuda, self.b_salir):
             b.dibujar(s, self.app.mouse)
 
 
@@ -94,9 +100,14 @@ class Informe(Escena):
     def __init__(self, app):
         super().__init__(app)
         self.inf = app.sesion.informe()
-        self.btn = P.Boton((T.W // 2 - 190, 640, 380, 58), "A elegir  >>", T.DORADO, 36)
+        if self.inf.get("marcador"):
+            app.poner_marcador(self.inf["marcador"])
+        self.btn = P.Boton((T.W // 2 - 260, 640, 380, 58), "A elegir  >>", T.DORADO, 36)
 
     def evento(self, e):
+        if e.type == pygame.KEYDOWN and e.key == pygame.K_F1:
+            self.sig = Ayuda(self.app, lambda: Informe(self.app))
+            return
         if (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.btn.clic(e.pos)) or \
                 (e.type == pygame.KEYDOWN and e.key in (pygame.K_RETURN, pygame.K_SPACE)):
             a = self.app.sesion
@@ -111,60 +122,64 @@ class Informe(Escena):
         super().dibujar(s)
         a, inf = self.app.sesion, self.inf
         cabecera(s, self.app, "Semana %d de %d" % (inf["ronda"], a.total_rondas), inf["dinero"])
+        self.app.dibujar_marcador(s)
+        # personaje del jugador (columna derecha), con la expresión que toca según el marcador
+        av = self.app.avatar(a.rol)
+        av.dibujar(s, (1160, 706), 0.62)
         # hoja izquierda
-        hoja = P.hoja(560, 540, T.CREMA, semilla=21, rayas=(226, 214, 184))
-        s.blit(hoja, (60, 80))
-        x, y = 90, 104
+        s.blit(P.hoja(500, 540, T.CREMA, semilla=21, rayas=(226, 214, 184)), (36, 80))
+        x, y = 66, 104
         P.texto(s, "Informe de la semana", P.fuente(40, True), T.TINTA, (x, y)); y += 48
         if inf.get("texto_apertura"):
-            y += P.texto(s, inf["texto_apertura"], P.fuente(26), T.TINTA, (x, y), 500) + 10
-        y += P.texto(s, inf["estado"], P.fuente(28, True), (150, 70, 50), (x, y), 500) + 8
+            y += P.texto(s, inf["texto_apertura"], P.fuente(25), T.TINTA, (x, y), 440) + 10
+        y += P.texto(s, inf["estado"], P.fuente(27, True), (150, 70, 50), (x, y), 440) + 8
         if inf["ronda"] > 1:
-            y += P.texto(s, "Compras de la semana pasada: %d" % inf["compras_ultima"], P.fuente(26), T.TINTA,
-                         (x, y), 500) + 6
-        for av in inf["avisos"]:
-            y += P.texto(s, "- " + av, P.fuente(25), T.TINTA, (x, y), 500) + 4
+            y += P.texto(s, "Compras de la semana pasada: %d" % inf["compras_ultima"], P.fuente(25), T.TINTA,
+                         (x, y), 440) + 6
+        for av_txt in inf["avisos"]:
+            y += P.texto(s, "- " + av_txt, P.fuente(24), T.TINTA, (x, y), 440) + 4
         # hoja derecha (distinta por rol)
-        s.blit(P.hoja(560, 540, (250, 244, 228), semilla=33, rayas=(226, 214, 184)), (660, 80))
-        x, y = 690, 104
+        s.blit(P.hoja(500, 540, (250, 244, 228), semilla=33, rayas=(226, 214, 184)), (548, 80))
+        x, y = 578, 104
         if a.rol == "A":
-            P.texto(s, "El rumor en la plaza", P.fuente(40, True), T.TINTA, (x, y)); y += 52
+            P.texto(s, "El rumor en la plaza", P.fuente(38, True), T.TINTA, (x, y)); y += 52
             for k, nombre in (("rojo", "Lo dan por cierto"), ("naranja", "Lo creen con fuerza"),
                               ("amarillo", "Les ronda la duda"), ("sin_influencia", "Sin influencia")):
                 n = inf["habitantes_por_nivel"][k]
                 pygame.draw.circle(s, T.NIVEL[k], (x + 14, y + 14), 14); pygame.draw.circle(s, T.BLANCO, (x + 14, y + 14), 14, 2)
                 P.texto(s, "%d" % n, P.fuente(34, True), T.TINTA, (x + 40, y + 4))
-                P.texto(s, nombre, P.fuente(27), T.TINTA, (x + 80, y + 7))
-                self._barra(s, x + 300, y + 7, 200, n / 12, T.NIVEL[k]); y += 40
+                P.texto(s, nombre, P.fuente(25), T.TINTA, (x + 76, y + 8))
+                self._barra(s, x + 290, y + 7, 150, n / 12, T.NIVEL[k]); y += 40
             y += 12
             for m in inf["mentiras"]:
-                y += P.texto(s, m["nombre"] + " (%d alcanzados)" % m["alcanzados"], P.fuente(26, True), (150, 60, 50),
-                             (x, y), 500)
+                y += P.texto(s, m["nombre"] + " (%d alcanzados)" % m["alcanzados"], P.fuente(25, True), (150, 60, 50),
+                             (x, y), 440)
                 if m["texto"]:
-                    y += P.texto(s, m["texto"], P.fuente(24), T.TINTA, (x + 10, y), 480) + 6
+                    y += P.texto(s, m["texto"], P.fuente(23), T.TINTA, (x + 10, y), 420) + 6
         else:
-            P.texto(s, "La confianza del pueblo", P.fuente(40, True), T.TINTA, (x, y)); y += 52
-            P.texto(s, "Confianza media: %d / 100" % inf["confianza_media"], P.fuente(30, True), T.TINTA, (x, y))
-            self._barra(s, x, y + 38, 500, inf["confianza_media"] / 100, T.VERDE); y += 70
+            P.texto(s, "La confianza del pueblo", P.fuente(38, True), T.TINTA, (x, y)); y += 52
+            P.texto(s, "Confianza media: %d / 100" % inf["confianza_media"], P.fuente(29, True), T.TINTA, (x, y))
+            self._barra(s, x, y + 38, 440, inf["confianza_media"] / 100, T.VERDE); y += 70
             for k, nombre in (("confiados", "Confían en ti"), ("neutrales", "Indecisos"), ("desconfiados", "Desconfían")):
                 col = T.CONF[{"confiados": "confiado", "neutrales": "neutral", "desconfiados": "desconfiado"}[k]]
                 n = inf["habitantes_por_confianza"][k]
                 pygame.draw.circle(s, col, (x + 14, y + 14), 14); pygame.draw.circle(s, T.BLANCO, (x + 14, y + 14), 14, 2)
                 P.texto(s, "%d" % n, P.fuente(34, True), T.TINTA, (x + 40, y + 4))
-                P.texto(s, nombre, P.fuente(27), T.TINTA, (x + 80, y + 7))
-                self._barra(s, x + 300, y + 7, 200, n / 12, col); y += 40
+                P.texto(s, nombre, P.fuente(25), T.TINTA, (x + 76, y + 8))
+                self._barra(s, x + 290, y + 7, 150, n / 12, col); y += 40
             y += 10
             if inf.get("sintomas"):
-                y += P.texto(s, inf["sintomas"], P.fuente(26), T.TINTA, (x, y), 500) + 8
-            y += P.texto(s, "Indicios reunidos: %d" % inf["indicios"], P.fuente(26), T.TINTA_SUAVE, (x, y), 500)
+                y += P.texto(s, inf["sintomas"], P.fuente(25), T.TINTA, (x, y), 440) + 8
+            y += P.texto(s, "Indicios reunidos: %d" % inf["indicios"], P.fuente(25), T.TINTA_SUAVE, (x, y), 440)
         # puestos (hoja izquierda, abajo)
-        x, y = 90, 470
+        x, y = 66, 470
         P.texto(s, "Los puestos de la plaza:", P.fuente(26, True), T.TINTA_SUAVE, (x, y)); y += 30
         for nom, est in inf["negocios"].items():
             pygame.draw.rect(s, T.ESTADO_PUESTO[est], (x, y + 3, 16, 16)); pygame.draw.rect(s, T.BLANCO, (x, y + 3, 16, 16), 1)
             P.texto(s, "%s - %s" % (nom, est), P.fuente(24), T.TINTA, (x + 26, y))
             y += 24
         self.btn.dibujar(s, self.app.mouse)
+        P.texto(s, "F1: cómo jugar", P.fuente(22), T.BLANCO, (24, T.H - 30))
 
 
 # -------------------------------------------------------------------- elección
@@ -183,8 +198,8 @@ class Eleccion(Escena):
         self.rects = self._rects()
         self.listo = False
         self.t_inicio = 0.9                 # tras la animación de reparto
-        self.b_ok = P.Boton((T.W // 2 + 20, 640, 330, 58), "Confirmar", T.DORADO, 36, activo=False)
-        self.b_pasar = P.Boton((T.W // 2 - 400, 640, 380, 58), "Atender el negocio (pasar)", tam=28)
+        self.b_ok = P.Boton((T.W // 2 + 100, 640, 330, 58), "Confirmar", T.DORADO, 36, activo=False)
+        self.b_pasar = P.Boton((T.W // 2 - 300, 640, 380, 58), "Atender el negocio (pasar)", tam=28)
 
     def _rects(self):
         n = len(self.ofs)
@@ -217,6 +232,18 @@ class Eleccion(Escena):
                 resto = []                                                         # no cabe el combo
             self.sel = resto + [i]
         self.b_ok.activo = bool(self.sel)
+        self._reaccionar()
+
+    def _reaccionar(self):
+        """El personaje reacciona al tipo de carta que vas eligiendo (y vuelve a su ánimo al soltarla)."""
+        a = self.app.sesion
+        tipos = {self.ofs[i].carta["tipo"] for i in self.sel}
+        if tipos & {"mentira", "evidencia", "especial"} and a.rol == "A":
+            self.app.reaccionar("A", "elegir_mentira", 30)
+        elif tipos & {"buena", "media"} and a.rol == "B":
+            self.app.reaccionar("B", "elegir_buena", 30)
+        else:
+            self.app.avatar(a.rol).poner_estado(self.app.estado_base(a.rol))
 
     def confirmar(self):
         if self.listo or not self.sel:
@@ -259,6 +286,8 @@ class Eleccion(Escena):
         a = self.app.sesion
         gasto = self.coste_sel()
         cabecera(s, self.app, "Semana %d - tu jugada" % a.ronda, self.caja - gasto)
+        self.app.dibujar_marcador(s)
+        self.app.avatar(a.rol).dibujar(s, (118, 712), 0.5)
         P.barra_tiempo(s, (T.W // 2 - 250, 22, 500, 20), self.tiempo / a.tiempo_eleccion)
         P.texto(s, "%d s" % max(0, math.ceil(self.tiempo)), P.fuente(30, True), T.TINTA, (T.W // 2 + 262, 20))
         for i, o in enumerate(self.ofs):
@@ -356,6 +385,7 @@ class Popup(Escena):
     def __init__(self, app, pop):
         super().__init__(app)
         self.pop, self.tiempo = pop, app.sesion.tiempo_popup
+        app.reaccionar(app.sesion.rol, "popup", 30)
         self.b_si = P.Boton((410, 440, 220, 60), "Pagar %d" % pop["monto"], T.DORADO, 34, activo=pop["puede"])
         self.b_no = P.Boton((650, 440, 220, 60), "No pagar", tam=34)
         self.hecho = False
@@ -365,6 +395,7 @@ class Popup(Escena):
             return
         self.hecho = True
         self.app.sesion.responder(paga)
+        self.app.avatar(self.app.sesion.rol).poner_estado(self.app.estado_base(self.app.sesion.rol))
         self.sig = Espera(self.app, "post", 0.0)
 
     def evento(self, e):
@@ -391,7 +422,8 @@ class Popup(Escena):
             P.texto(n2, "No te alcanza el dinero.", P.fuente(26, True), T.ROJO_T, (0, 210), 640, centrado=True)
         nota.blit(n2, ((nota.get_width() - 640) // 2, (nota.get_height() - 300) // 2))
         nota = pygame.transform.rotozoom(nota, ang, 1.0)
-        s.blit(nota, nota.get_rect(center=(T.W // 2, 330)))
+        s.blit(nota, nota.get_rect(center=(T.W // 2 - 60, 330)))
+        self.app.avatar(self.app.sesion.rol).dibujar(s, (1130, 700), 0.7)
         P.barra_tiempo(s, (T.W // 2 - 250, 560, 500, 22), self.tiempo / self.app.sesion.tiempo_popup)
         self.b_si.dibujar(s, self.app.mouse); self.b_no.dibujar(s, self.app.mouse)
 
@@ -420,9 +452,14 @@ class Minimapa(Escena):
         self.btn = P.Boton((T.W // 2 - 190, 648, 380, 56), "Continuar  >>", T.DORADO, 34, activo=False)
         self.fin = False
         self.ev = sorted(self.v["eventos"], key=lambda e: e["t"])
+        hs = self.v["habitantes"]                       # lista de registros (formato JSON-nativo)
+        self.V0 = {int(h["id"]): h["V0"] for h in hs}
+        self.V1 = {int(h["id"]): h["V1"] for h in hs}
+        self.gen = {int(h["id"]): h["genero"] for h in hs}
+        self.vec = {int(h["id"]): [int(j) for j in h["vecinos"]] for h in hs}
 
     def valor(self, hid, t):
-        v, V0, V1 = self.v, self.v["V0"], self.v["V1"]
+        v, V0, V1 = self.v, self.V0, self.V1
         val = V0[hid]
         for e in self.ev:
             if e["t"] > t:
@@ -468,8 +505,8 @@ class Minimapa(Escena):
         a = self.app.sesion
         propio = "Don Aurelio Valcárcel" if self.rol == "A" else a.nombre_B
         npc = [n for n in nombres if n != propio]
-        slots = [(300, 124, npc[0:1]), (640, 124, npc[1:2]), (980, 124, npc[2:3]),
-                 (300, 650, ["__tuyo"]), (640, 650, npc[3:4]), (980, 650, ["__rival"])]
+        slots = [(320, 124, npc[0:1]), (640, 124, npc[1:2]), (960, 124, npc[2:3]),
+                 (320, 650, ["__tuyo"]), (640, 650, npc[3:4]), (960, 650, ["__rival"])]
         for x, y, nm in slots:
             if not nm:
                 continue
@@ -487,6 +524,9 @@ class Minimapa(Escena):
         a, t = self.app.sesion, min(self.t, self.dur)
         vista = self.v["vista"]
         cabecera(s, self.app, "Semana %d - la plaza" % a.ronda)
+        self.app.dibujar_marcador(s)
+        self.app.avatar(self.rol).dibujar(s, (104, 700), 0.5)
+        self._reacciones(t)
         P.barra_tiempo(s, (T.W // 2 - 250, 22, 500, 20), 1 - t / self.dur, (120, 150, 190))
         # plaza (suelo de papel)
         plaza = pygame.Surface((860, 380), pygame.SRCALPHA)
@@ -495,18 +535,18 @@ class Minimapa(Escena):
         s.blit(plaza, plaza.get_rect(center=(CENTRO[0], CENTRO[1] + 6)))
         self._puestos(s)
         if vista == "rumor":                # A ve los hilos del pueblo
-            for i, vs in self.v["vecinos"].items():
+            for i, vs in self.vec.items():
                 for j in vs:
                     if j > i:
                         pygame.draw.line(s, (200, 180, 140), pos_hab(i), pos_hab(j), 1)
         conteo = {}
-        for hid in sorted(self.v["V0"]):
+        for hid in sorted(self.V0):
             val = self.valor(hid, t)
             col = nivel_color(val) if vista == "rumor" else conf_color(val)
             conteo[col[0]] = conteo.get(col[0], 0) + 1
             x, y = pos_hab(hid)
             s.blit(V.disco(col[1]), V.disco(col[1]).get_rect(center=(x, y + 36)))
-            fig = V.figura(self.v["genero"][hid])
+            fig = V.figura(self.gen[hid])
             ang = math.sin(self.t * 2.2 + hid) * 3
             img = pygame.transform.rotozoom(fig, ang, 1.0)
             s.blit(img, img.get_rect(midbottom=(x, y + 40)))
@@ -519,6 +559,19 @@ class Minimapa(Escena):
             P.texto(s, "(clic para saltar)", P.fuente(22), T.BLANCO, (T.W - 190, T.H - 30))
         else:
             self.btn.dibujar(s, self.app.mouse)
+
+    def _reacciones(self, t):
+        """Tu personaje reacciona cuando algo te pasa en el minimapa (A: sube un rumor; B: gana/pierde confianza)."""
+        if not hasattr(self, "_ya"):
+            self._ya = set()
+        for i, e in enumerate(self.ev):
+            if i in self._ya or e["t"] > t:
+                continue
+            self._ya.add(i)
+            if self.rol == "A" and e["tipo"] == "contacto" and e.get("sube"):
+                self.app.reaccionar("A", "rojo" if e.get("nivel") == "rojo" else "elegir_mentira", 1.2)
+            elif self.rol == "B" and e["tipo"] == "ajuste":
+                self.app.avatar("B").poner_estado("feliz" if e["delta"] > 0 else "asustado", 1.2)
 
     def _efectos_rumor(self, s, t):
         viaje = self.v.get("viaje", 1.8)
@@ -537,20 +590,32 @@ class Minimapa(Escena):
                 cab = (ini[0] + (fin[0] - ini[0]) * p, ini[1] + (fin[1] - ini[1]) * p - 20)
                 cola = (ini[0] + (fin[0] - ini[0]) * max(0, p - 0.35), ini[1] + (fin[1] - ini[1]) * max(0, p - 0.35) - 20)
                 if p < 1.0:
-                    pygame.draw.line(s, T.BLANCO, cola, cab, 9)
-                    pygame.draw.line(s, (176, 56, 48), cola, cab, 5)
-                    pygame.draw.circle(s, (176, 56, 48), (int(cab[0]), int(cab[1])), 7)
-                    pygame.draw.circle(s, T.BLANCO, (int(cab[0]), int(cab[1])), 7, 2)
+                    rayo = self.app.visual.efecto("rayo_mentira")      # tu arte (assets/efectos/rayo_mentira.png)
+                    if rayo is not None:
+                        rayo.dibujar_entre(s, cola, cab, self.t, grosor=30)
+                    else:                                              # reserva si aún no existe
+                        pygame.draw.line(s, T.BLANCO, cola, cab, 9)
+                        pygame.draw.line(s, (176, 56, 48), cola, cab, 5)
+                        pygame.draw.circle(s, (176, 56, 48), (int(cab[0]), int(cab[1])), 7)
+                        pygame.draw.circle(s, T.BLANCO, (int(cab[0]), int(cab[1])), 7, 2)
                 elif t - e["t"] < 0.5:           # destello de llegada
-                    r = int(16 + 34 * (t - e["t"]) / 0.5)
-                    pygame.draw.circle(s, T.BLANCO, (int(fin[0]), int(fin[1]) - 20), r, 3)
+                    dest = self.app.visual.efecto("destello_sube") if e["sube"] else None
+                    if dest is not None:
+                        dest.dibujar_en(s, (int(fin[0]), int(fin[1]) - 20), t - e["t"], 1.0)
+                    else:
+                        r = int(16 + 34 * (t - e["t"]) / 0.5)
+                        pygame.draw.circle(s, T.BLANCO, (int(fin[0]), int(fin[1]) - 20), r, 3)
                     if e["sube"]:
                         P.texto(s, "¡sube!", P.fuente(28, True), T.ROJO_T, (fin[0], fin[1] - 66), None, True)
                 if isinstance(de, str) and 0 <= t - t0 < 1.6:
                     P.texto(s, de.replace("_", " ").capitalize(), P.fuente(22), T.BLANCO, (fin[0], fin[1] - 84), None, True)
             elif e["tipo"] == "cierre" and e["transmite"] and 0 <= t - e["t"] < 0.6:
                 x, y = pos_hab(e["a"])
-                pygame.draw.circle(s, T.BLANCO, (int(x), int(y) - 20), int(20 + 40 * (t - e["t"]) / 0.6), 2)
+                pulso = self.app.visual.efecto("pulso_cierre")
+                if pulso is not None:
+                    pulso.dibujar_en(s, (int(x), int(y) - 20), t - e["t"], 1.0)
+                else:
+                    pygame.draw.circle(s, T.BLANCO, (int(x), int(y) - 20), int(20 + 40 * (t - e["t"]) / 0.6), 2)
             elif e["tipo"] == "ajuste" and 0 <= t - e["t"] < 1.2:
                 x, y = pos_hab(e["a"])
                 P.texto(s, "+%d" % e["delta"], P.fuente(30, True), T.ROJO_T, (x, y - 70 - 20 * (t - e["t"])), None, True)
@@ -561,7 +626,11 @@ class Minimapa(Escena):
                 x, y = pos_hab(e["a"])
                 col = T.VERDE if e["delta"] > 0 else (140, 100, 160)
                 P.texto(s, "%+d" % e["delta"], P.fuente(32, True), col, (x, y - 70 - 24 * (t - e["t"])), None, True)
-                pygame.draw.circle(s, col, (int(x), int(y) - 20), int(18 + 30 * (t - e["t"]) / 1.4), 3)
+                ef = self.app.visual.efecto("confianza_mas" if e["delta"] > 0 else "confianza_menos")
+                if ef is not None:
+                    ef.dibujar_en(s, (int(x), int(y) - 20), t - e["t"], 1.0)
+                else:
+                    pygame.draw.circle(s, col, (int(x), int(y) - 20), int(18 + 30 * (t - e["t"]) / 1.4), 3)
 
     def _leyenda(self, s, vista, conteo):
         s.blit(P.hoja(196, 150, T.CREMA, semilla=2), (10, 250))
@@ -586,8 +655,30 @@ class Final(Escena):
     def __init__(self, app):
         super().__init__(app)
         self.f = app.sesion.final()
+        self._reaccionar_final()
         self.b_otra = P.Boton((330, 624, 300, 58), "Jugar de nuevo", T.DORADO, 32)
         self.b_salir = P.Boton((650, 624, 300, 58), "Salir", tam=32)
+
+    def _reaccionar_final(self):
+        rol, f = self.app.sesion.rol, self.f
+        otro = "B" if rol == "A" else "A"
+        yo = f["yo"]["titulo"]                                   # victoria | derrota | empate | quiebra
+        rival = {"victoria": "derrota", "derrota": "victoria", "empate": "empate", "quiebra": "victoria"}[yo]
+        for r, ev in ((rol, yo), (otro, rival)):
+            self.app.avatar(r).poner_estado(reacciones.por_evento(self.app.visual, r, ev) or "neutral")
+        for r, ev in ((rol, yo), (otro, rival)):
+            if ev == "victoria":
+                self.app.avatar(r).accion("celebrar")
+        self._t_celebra = 0.0
+
+    def actualizar(self, dt):
+        super().actualizar(dt)
+        self._t_celebra += dt
+        if self._t_celebra > 3.0:                               # repite la celebración del ganador
+            self._t_celebra = 0.0
+            for r in "AB":
+                if self.app.avatar(r).estado == "feliz":
+                    self.app.avatar(r).accion("celebrar")
 
     def evento(self, e):
         if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
@@ -614,6 +705,8 @@ class Final(Escena):
             filas.append(("Motivo", "quiebra de " + ("Don Aurelio" if f["motivo"] == "quiebra_A" else f["nombre_B"])))
         for k, v in filas:
             P.texto(s, k, P.fuente(30), T.TINTA, (300, y)); P.texto(s, v, P.fuente(30, True), T.TINTA, (720, y)); y += 40
+        self.app.avatar("A").dibujar(s, (100, 706), 0.62)
+        self.app.avatar("B").dibujar(s, (1180, 706), 0.62, flip=True)
         self.b_otra.dibujar(s, self.app.mouse); self.b_salir.dibujar(s, self.app.mouse)
 
 
@@ -771,3 +864,50 @@ class ErrorRed(Escena):
         P.texto(s, "Se cortó la conexión", P.fuente(56, True), T.ROJO_T, (240, 205), 800, centrado=True)
         P.texto(s, self.msg, P.fuente(30), T.TINTA, (270, 295), 740, centrado=True)
         self.b.dibujar(s, self.app.mouse)
+
+
+# ------------------------------------------------------------------------ ayuda
+class Ayuda(Escena):
+    """Cómo jugar: páginas de papel. Desde el menú muestra todo; en partida, lo general + tu papel."""
+    def __init__(self, app, volver):
+        super().__init__(app)
+        from engine.config import cargar_datos
+        rol = getattr(app.sesion, "rol", None) if app.sesion else None
+        self.pags = [p for p in cargar_datos("textos/ayuda.json") if p["rol"] in (None, rol) or rol is None]
+        self.i, self.volver = 0, volver
+        self.b_ant = P.Boton((300, 628, 220, 56), "< Anterior", tam=30)
+        self.b_sig = P.Boton((760, 628, 220, 56), "Siguiente >", T.DORADO, 30)
+        self.b_cerrar = P.Boton((540, 628, 200, 56), "Cerrar", tam=30)
+
+    def _ir(self, d):
+        self.i = max(0, min(len(self.pags) - 1, self.i + d))
+
+    def evento(self, e):
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            if self.b_ant.clic(e.pos):
+                self._ir(-1)
+            elif self.b_sig.clic(e.pos):
+                self._ir(1)
+            elif self.b_cerrar.clic(e.pos):
+                self.sig = self.volver()
+        elif e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_RIGHT:
+                self._ir(1)
+            elif e.key == pygame.K_LEFT:
+                self._ir(-1)
+            elif e.key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                self.sig = self.volver()
+
+    def dibujar(self, s):
+        super().dibujar(s)
+        pg = self.pags[self.i]
+        s.blit(P.hoja(960, 540, T.CREMA, semilla=30 + self.i, rayas=(226, 214, 184)), (160, 70))
+        P.texto(s, pg["titulo"], P.fuente(62, True), T.TINTA, (190, 96))
+        y = 176
+        for par in pg["texto"]:
+            y += P.texto(s, par, P.fuente(29), T.TINTA, (200, y), 880) + 12
+        P.texto(s, "%d / %d" % (self.i + 1, len(self.pags)), P.fuente(26, True), T.TINTA_SUAVE, (980, 566))
+        self.b_ant.activo = self.i > 0
+        self.b_sig.activo = self.i < len(self.pags) - 1
+        for b in (self.b_ant, self.b_sig, self.b_cerrar):
+            b.dibujar(s, self.app.mouse)

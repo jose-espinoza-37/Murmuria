@@ -87,7 +87,7 @@ def test_cada_jugador_recibe_solo_su_vista():
                 assert all(o["id"].startswith(letra) for o in m["ofertas"])        # solo SUS cartas
                 assert all("efectos" not in o["carta"] for o in m["ofertas"])      # sin reglas internas
             if m["t"] == "RESULTADO" and letra == "B":
-                assert m["vista"]["vista"] == "confianza" and m["vista"]["vecinos"] == {}
+                assert m["vista"]["vista"] == "confianza" and all(h["vecinos"] == [] for h in m["vista"]["habitantes"])
                 assert all(e["tipo"] == "ajuste" for e in m["vista"]["eventos"])
             if letra == "B":
                 for tabu in ("habitantes_por_nivel", "L_mentira", "D_A", '"mentiras"'):
@@ -262,3 +262,22 @@ def test_las_pruebas_no_escriben_en_el_disco_del_usuario():
     app = App(headless=True, cfg=cfg_rapida())
     app.guardar_ip("1.2.3.4")
     assert not (Path.home() / ".murmuria_ip").exists() and app._leer_ip() == ""
+
+
+def test_interfaz_en_red_con_dibujo_encendido_renderiza_el_minimapa():
+    """Regresión del error 'str - int' en pos_hab: el minimapa llega por JSON y se DIBUJA."""
+    cfg = cfg_rapida(); cfg["tiempo_eleccion_s"] = 15
+    for rol in ("A", "B"):
+        app = App(headless=True, seed=31, cfg=cfg)              # dibujar_activo = True
+        app.crear_red(rol)
+        bot = BotRed("127.0.0.1", app.servidor.puerto, 9)
+        vistos = {"mm": 0}
+
+        def accion():
+            if isinstance(app.escena, E.Minimapa):
+                vistos["mm"] += 1
+            conductor(app)
+        assert avanzar_ui(app, lambda: isinstance(app.escena, E.Final), 90, accion=accion)
+        assert vistos["mm"] >= 3                                  # se dibujó el minimapa varias veces
+        assert app.sesion.error is None
+        app.cerrar_red(); bot.cerrar()

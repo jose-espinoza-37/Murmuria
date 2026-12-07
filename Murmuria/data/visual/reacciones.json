@@ -1,0 +1,59 @@
+{
+ "marcador": {
+  "1": {
+   "A": "neutral",
+   "B": "neutral"
+  },
+  "2": {
+   "A": "feliz",
+   "B": "molesto"
+  },
+  "3": {
+   "A": "malvado",
+   "B": "asustado"
+  },
+  "4": {
+   "A": "molesto",
+   "B": "feliz"
+  },
+  "5": {
+   "A": "triste",
+   "B": "confiado"
+  }
+ },
+ "eventos": {
+  "popup": {
+   "*": "asustado"
+  },
+  "delacion": {
+   "A": "asustado",
+   "B": "confiado"
+  },
+  "rojo": {
+   "A": "malvado"
+  },
+  "elegir_mentira": {
+   "A": "malvado"
+  },
+  "elegir_buena": {
+   "B": "feliz"
+  },
+  "victoria": {
+   "*": "feliz"
+  },
+  "derrota": {
+   "*": "triste"
+  },
+  "quiebra": {
+   "*": "asustado"
+  },
+  "empate": {
+   "*": "molesto"
+  }
+ },
+ "acciones": {
+  "victoria": "celebrar",
+  "saludo": "saludar",
+  "hablar": "hablar"
+ }
+}

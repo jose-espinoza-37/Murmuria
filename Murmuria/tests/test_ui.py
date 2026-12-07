@@ -115,8 +115,9 @@ def test_minimapa_termina_en_el_valor_del_motor(rol):
     mm = app.escena
     while not isinstance(mm, E.Minimapa):
         avanzar(app, 0.5); mm = app.escena
-    for hid in mm.v["V1"]:
-        assert abs(mm.valor(hid, mm.t_fin) - mm.v["V1"][hid]) < 1e-6
+    for hid in mm.V1:
+        assert isinstance(hid, int)
+        assert abs(mm.valor(hid, mm.t_fin) - mm.V1[hid]) < 1e-6
     avanzar(app, 12)
     assert mm.fin and mm.btn.activo
 
@@ -131,7 +132,7 @@ def test_b_nunca_ve_hilos_en_su_minimapa():
             avanzar(app, 1.0); esc.pasar()
         elif isinstance(esc, E.Popup): esc._resp(False)
         elif isinstance(esc, E.Minimapa):
-            assert esc.v["vista"] == "confianza" and esc.v["vecinos"] == {}
+            assert esc.v["vista"] == "confianza" and all(h["vecinos"] == [] for h in esc.v["habitantes"])
             assert all(e["tipo"] == "ajuste" for e in esc.v["eventos"])
             esc.saltar(); avanzar(app, 0.2); esc.siguiente()
         avanzar(app, 0.7)

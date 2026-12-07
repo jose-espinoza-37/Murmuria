@@ -42,7 +42,7 @@
     "base_A": 30
   },
   "pesos": {
-    "B_L": 0.9,
+    "B_L": 0.55,
     "A_L": 0.6,
     "A_D_div": 200,
     "ruido": 0.1,
@@ -121,5 +121,10 @@
     "gracia_s": 3.0,
     "timeout_listo_s": 180,
     "version": 1
+  },
+  "marcador": {
+    "leve": 6,
+    "fuerte": 40,
+    "inicio_empate": true
   }
 }

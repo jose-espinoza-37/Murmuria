@@ -357,6 +357,7 @@ def test_vista_minimapa_filtrada():
         a, b = p.vista_minimapa("A"), p.vista_minimapa("B")
         assert a["vista"] == "rumor" and b["vista"] == "confianza"
         assert {e["tipo"] for e in b["eventos"]} <= {"ajuste"}      # B no ve contagios ni origen
-        assert b["vecinos"] == {} and all("de" not in e for e in b["eventos"])
-        assert all(abs(b["V1"][i] - (100 - a["V1"][i])) < 1e-9 for i in a["V1"])
+        assert all(h["vecinos"] == [] for h in b["habitantes"]) and all("de" not in e for e in b["eventos"])
+        assert all(abs(hb["V1"] - (100 - ha["V1"])) < 1e-9 for ha, hb in zip(a["habitantes"], b["habitantes"]))
+        assert any(h["vecinos"] for h in a["habitantes"])
         assert all(e["tipo"] != "ajuste" or e["delta"] > 0 or e["delta"] < 0 for e in a["eventos"])

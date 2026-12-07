@@ -4,28 +4,138 @@
   "B": "Eres {nombre_B}, comerciante honrado. El pueblo te quiere, tu clientela es fiel y los precios están bajo control. Que nada cambie."
  },
  "estado": {
-  "A": {"alto": ["Tus mentiras están dando frutos.", "El pueblo empieza a murmurar lo que tú quieres."],
-        "bajo": ["Aún te falta elaborar mejor tus mentiras.", "El pueblo todavía confía demasiado en el otro."]},
-  "B": {"alto": ["El pueblo duda de ti.", "Hay miradas que antes no había."],
-        "bajo": ["Tus clientes esperan lo mejor de ti.", "La plaza sigue de tu lado."]}
+  "A": {
+   "bajo": [
+    "Aún te falta elaborar mejor tus mentiras.",
+    "El pueblo todavía confía demasiado en el otro.",
+    "Nadie levanta la ceja cuando oyen su nombre. Falta trabajo.",
+    "Las dudas apenas rozan la plaza: sigues empezando."
+   ],
+   "medio": [
+    "Hay murmullos. Algo se mueve bajo la superficie.",
+    "Algunos ya miran al otro de reojo. Sigue así.",
+    "El rumor circula, pero aún no se vuelve certeza.",
+    "La plaza empieza a hablar. Que no se enfríe."
+   ],
+   "alto": [
+    "Tus mentiras están dando frutos.",
+    "El pueblo empieza a murmurar lo que tú quieres.",
+    "Ya casi nadie defiende al otro en voz alta.",
+    "El rumor corre solo. Ahora cuídate de que no se sepa de dónde salió."
+   ]
+  },
+  "B": {
+   "bajo": [
+    "Tus clientes esperan lo mejor de ti.",
+    "La plaza sigue de tu lado.",
+    "Todo en calma: la gente te saluda como siempre.",
+    "Tu nombre sigue siendo sinónimo de confianza."
+   ],
+   "medio": [
+    "Hay miradas que antes no había.",
+    "Algo se comenta en las esquinas. No sabes qué.",
+    "Unos clientes dudan un poco más antes de comprar.",
+    "La plaza murmura. Conviene reaccionar a tiempo."
+   ],
+   "alto": [
+    "El pueblo duda de ti.",
+    "Te cuesta sostener la mirada de los vecinos.",
+    "Ya no te creen con tanta facilidad. Algo corre por la plaza.",
+    "Tu mostrador se enfría: la desconfianza se instaló."
+   ]
+  }
  },
- "sintomas_B": {"frio": "Tus clientes están fríos esta semana: menos compras de lo habitual.",
-                "normal": "Tu mostrador sigue con el ritmo de siempre."},
+ "sintomas_B": {
+  "frio": [
+   "Tus clientes están fríos esta semana: menos compras de lo habitual.",
+   "Menos gente cruzó tu puerta de lo normal.",
+   "Los vecinos miran la mercancía y siguen de largo."
+  ],
+  "normal": [
+   "Tu mostrador sigue con el ritmo de siempre.",
+   "Las ventas se mantienen firmes.",
+   "La gente compra como siempre. Por ahora."
+  ]
+ },
  "avisos": {
-  "rojo_A": "¡El rumor se ha vuelto una certeza! Un habitante ha llevado la historia a un extremo. La versión exagerada empieza a afectar al comercio.",
-  "delacion": "Se ha destapado que Don Aurelio Valcárcel está detrás de los rumores. El pueblo lo mira distinto.",
-  "A11_disponible": "Hay una forma de limpiar tu nombre: «Desacreditar al delator».",
-  "iselda_B": "Tu esposa sospecha que tienes una amante. Ya son varias noches que pasas fuera de casa. ¿Con quién andarás?",
-  "iselda_quiebra": "Iselda cerró su negocio y te entregó lo que le quedaba. El pueblo lo recuerda y te apoya.",
-  "quiebra_npc": "{nombre} cerró su negocio.",
-  "pago_inspector": "El inspector hizo su ronda por la plaza."
+  "rojo_A": [
+   "¡El rumor se ha vuelto una certeza! Un habitante ha llevado la historia a un extremo. La versión exagerada empieza a afectar al comercio.",
+   "Alguien ya no lo llama rumor: lo cuenta como un hecho. La versión extrema se escapa de tus manos."
+  ],
+  "delacion": [
+   "Se ha destapado que Don Aurelio Valcárcel está detrás de los rumores. El pueblo lo mira distinto.",
+   "La plaza lo comenta: Don Aurelio Valcárcel es quien sopla esos rumores. Nadie lo dice en su cara, pero todos lo saben."
+  ],
+  "A11_disponible": [
+   "Hay una forma de limpiar tu nombre: «Desacreditar al delator»."
+  ],
+  "iselda_B": [
+   "Tu esposa sospecha que tienes una amante. Ya son varias noches que pasas fuera de casa. ¿Con quién andarás?",
+   "Tu esposa te espera despierta otra vez. Sospecha que hay otra mujer. Y en parte tiene razón…"
+  ],
+  "iselda_quiebra": [
+   "Iselda cerró su negocio y te entregó lo que le quedaba. El pueblo lo recuerda y te apoya.",
+   "Iselda bajó la persiana y te dejó su caja. La plaza se acuerda de quién estuvo con ella."
+  ],
+  "quiebra_npc": [
+   "{nombre} cerró su negocio.",
+   "El puesto de {nombre} amaneció con la persiana baja.",
+   "{nombre} no aguantó más y cerró."
+  ],
+  "pago_inspector": [
+   "El inspector hizo su ronda por la plaza.",
+   "Se vio al inspector pasar de puesto en puesto con su libreta."
+  ]
  },
  "finales": {
-  "victoria": ["El pueblo ya sabe a quién escuchar. La plaza es tuya.", "Ganaste dinero y ganaste opinión. Lo demás es detalle."],
-  "derrota": ["Todo lo que dijiste se volvió en tu contra.", "El pueblo se quedó con el otro. Tú te quedaste con tus cuentas."],
-  "empate": ["El pueblo aprendió a desconfiar de ambos. Ninguno consiguió imponerse. La lucha continúa."],
-  "quiebra": ["Cerraste las puertas. Alguien más barrerá tu vereda mañana."]
+  "victoria": [
+   "El pueblo ya sabe a quién escuchar. La plaza es tuya.",
+   "Ganaste dinero y ganaste opinión. Lo demás es detalle.",
+   "Cuando cierra la última semana, la plaza te pertenece."
+  ],
+  "victoria_quiebra": [
+   "Tu rival cerró sus puertas. La plaza se queda sin competencia.",
+   "Quebró el otro: el pueblo ya no tiene a quién más acudir."
+  ],
+  "derrota": [
+   "Todo lo que dijiste se volvió en tu contra.",
+   "El pueblo se quedó con el otro. Tú te quedaste con tus cuentas.",
+   "Seis semanas después, la plaza ya no te escucha."
+  ],
+  "empate": [
+   "El pueblo aprendió a desconfiar de ambos. Ninguno consiguió imponerse. La lucha continúa.",
+   "Ni un bando ni el otro: la plaza queda dividida y a la espera."
+  ],
+  "empate_quiebra": [
+   "Ambos cerraron a la vez. La plaza queda vacía y en silencio."
+  ],
+  "quiebra": [
+   "Cerraste las puertas. Alguien más barrerá tu vereda mañana.",
+   "La caja se vació antes que la paciencia. Fin del negocio."
+  ]
  },
- "consejos": ["Los más fieles también pueden dudar.", "Una mentira repetida demasiado se vuelve sospecha.",
-              "Un pueblo asustado compra menos.", "Quien paga al inspector paga dos veces."]
+ "consejos": [
+  "Los más fieles también pueden dudar.",
+  "Una mentira repetida demasiado se vuelve sospecha.",
+  "Un pueblo asustado compra menos.",
+  "Quien paga al inspector paga dos veces.",
+  "Si todos se contagian a la vez, nadie sabe de dónde vino.",
+  "Una carta cara no siempre es la mejor.",
+  "Cada semana el pueblo olvida un poco.",
+  "Los NPC con rol cuentan lo que oyen. Elige a quién se lo cuentas.",
+  "Cuando la plaza entra en pánico, casi nadie compra.",
+  "El dinero que no gastas hoy puede salvarte mañana."
+ ],
+ "consejos_A": [
+  "Las evidencias no despiertan sospechas, pero llegan a pocos.",
+  "A la tercera vez que uses al mismo mensajero, te delatan.",
+  "Si el pueblo ya duda, 'Echar leña al fuego' rinde mucho más.",
+  "Mantén tu descrédito bajo: tus mentiras valen menos cuanto más desconfían de ti."
+ ],
+ "consejos_B": [
+  "Preguntar en la taberna también reúne indicios.",
+  "Desmentir cuesta, pero deja a A con peor fama.",
+  "Un letrero «Aquí no se miente» debilita todas las mentiras de la semana.",
+  "Con dos indicios puedes enfrentar a A con el inspector."
+ ]
 }

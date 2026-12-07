@@ -3,7 +3,7 @@ La UI nunca importa Partida. En la Fase 4 habrá una SesionRed con la misma inte
 from engine.partida import Partida
 from engine.bots import BotAzar, BotHeuristico
 from engine.informes import generar_informe
-from engine.vistas import final_de
+from engine.vistas import consejos_de, final_de
 
 
 class SesionLocal:
@@ -124,5 +124,5 @@ class SesionLocal:
         return final_de(self.p, self.rol)
 
     def consejo(self, n):
-        c = self.p.textos["consejos"]
+        c = consejos_de(self.p, self.rol)
         return c[n % len(c)]
