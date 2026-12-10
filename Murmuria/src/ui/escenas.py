@@ -193,6 +193,17 @@ class Eleccion(Escena):
         self.caja = a.informe()["dinero"]
         self.tiempo = a.tiempo_eleccion
         self.sel = []                       # índices
+
+        # Animación de giro individual para cada carta (0 = frente, 1 = reverso)
+        self.giros = [0.0 for _ in self.ofs]
+
+        # Reverso correspondiente al jugador
+        ruta_reverso = (
+            self.app.visual.assets / "cartas" /
+            ("reverso_%s.png" % a.rol)
+        )
+        self.reverso = self.app.visual.imagen(ruta_reverso)
+
         self.nm = [i for i, o in enumerate(self.ofs) if not o.especial]
         self.hay_esp = any(o.especial for o in self.ofs)
         self.rects = self._rects()
@@ -294,7 +305,7 @@ class Eleccion(Escena):
             p = max(0.0, min(1.0, (self.t - 0.12 * i) / 0.45))
             if p <= 0:
                 continue
-            face = V.carta(o, a.etiqueta_mentira(o), self.caja, self.W_C, self.H_C)
+            face = V.carta(o,a.etiqueta_mentira(o),self.caja,self.W_C,self.H_C,visual=self.app.visual,rol=a.rol)
             ok = self.asequible(i)
             if not ok:
                 face = V.apagar(face)

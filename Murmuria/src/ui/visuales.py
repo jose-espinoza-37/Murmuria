@@ -82,48 +82,219 @@ def puesto(nombre, estado, tuyo=False, misterio=False):
     return _cached(("puesto", nombre, estado, tuyo, misterio), mk)
 
 
-def carta(of, mentira_txt, caja, w=262, h=392):
-    """Carta de papel con su texto. `of` es una Oferta del motor."""
+def carta(of, mentira_txt, caja, w=262, h=392, visual=None, rol=None):
+    """Carta con plantilla artística y contenido dinámico."""
     c = of.carta
+    rol = rol or ("A" if c["id"].startswith("A") else "B")
+
     clave = ("carta", c["id"], of.coste, mentira_txt, w, h)
 
     def mk():
+        # ------------------------------------------------ plantilla artística
+        fondo = None
+
+        if visual is not None:
+            ruta = visual.assets / "cartas" / "frente.png"
+            fondo = visual.imagen(ruta)
+
+        if fondo is None:
+            return _carta_reserva(of, mentira_txt, w, h)
+
+        base = pygame.transform.smoothscale(fondo, (w, h)).copy()
+
+        # ------------------------------------------------ información general
         esp = bool(c.get("especial"))
-        base = P.hoja(w, h, (252, 232, 170) if esp else T.CREMA, semilla=sum(map(ord, c["id"])))
-        pad = (base.get_width() - w) // 2
-        s = pygame.Surface((w, h), pygame.SRCALPHA)
-        nombre_t, col = T.TIPO_CARTA.get("especial" if esp else c["tipo"], (c["tipo"], (150, 150, 150)))
-        pygame.draw.rect(s, col, (14, 12, w - 28, 26))
-        img = P.fuente(22, True).render(nombre_t.upper(), True, T.BLANCO)
-        s.blit(img, ((w - img.get_width()) // 2, 16))
-        y = 48
-        y += P.texto(s, c["nombre"], P.fuente(28, True), T.TINTA, (16, y), w - 32)
-        y += 4
-        pygame.draw.line(s, T.TINTA_SUAVE, (16, y), (w - 16, y), 1)
-        y += 6
-        y += P.texto(s, c["texto"], P.fuente(21), T.TINTA_SUAVE, (16, y), w - 32, interlineado=0.95) + 4
-        # recuadro de efecto
-        f = P.fuente(22, True)
-        lineas = P.wrap(c["efecto"], f, w - 44)
-        alto = len(lineas) * 21 + 10
-        pygame.draw.rect(s, T.CREMA_OSC if not esp else (244, 214, 140), (12, y, w - 24, alto), border_radius=4)
-        pygame.draw.rect(s, T.TINTA_SUAVE, (12, y, w - 24, alto), 1, border_radius=4)
-        for i, ln in enumerate(lineas):
-            s.blit(f.render(ln, True, T.TINTA), (20, y + 5 + i * 21))
-        y += alto + 4
+        nombre_t, col = T.TIPO_CARTA.get(
+            "especial" if esp else c["tipo"],
+            (c["tipo"], (150, 150, 150))
+        )
+
+        capa = pygame.Surface((w, h), pygame.SRCALPHA)
+
+        # Zona superior: tipo
+        f_tipo = P.fuente(16, True)
+        tipo_img = f_tipo.render(nombre_t.upper(), True, col)
+        capa.blit(tipo_img, tipo_img.get_rect(center=(w // 2, 36)))
+
+        # Nombre de la carta
+        f_nombre = P.fuente(23, True)
+        lineas_nombre = P.wrap(c["nombre"], f_nombre, w - 64)
+
+        y = 61
+        for linea in lineas_nombre[:2]:
+            img = f_nombre.render(linea, True, T.TINTA)
+            capa.blit(img, img.get_rect(center=(w // 2, y)))
+            y += 25
+
+        pygame.draw.line(
+            capa, T.TINTA_SUAVE,
+            (38, y + 3), (w - 38, y + 3), 1
+        )
+
+        # ------------------------------------------------ descripción
+        y += 13
+        f_desc = P.fuente(16)
+        lineas = P.wrap(c["texto"], f_desc, w - 62)
+
+        for linea in lineas[:4]:
+            img = f_desc.render(linea, True, T.TINTA_SUAVE)
+            capa.blit(img, img.get_rect(center=(w // 2, y)))
+            y += 19
+
+        # ------------------------------------------------ recuadro de efecto
+        y += 8
+
+        f_efecto = P.fuente(16, True)
+        lineas = P.wrap(c["efecto"], f_efecto, w - 62)
+        lineas = lineas[:4]
+
+        alto = max(40, len(lineas) * 19 + 17)
+        alto = min(alto, 91)
+
+        pygame.draw.rect(
+            capa, (218, 190, 145, 190),
+            (30, y, w - 60, alto),
+            border_radius=5
+        )
+
+        pygame.draw.rect(
+            capa, (*T.TINTA_SUAVE, 180),
+            (30, y, w - 60, alto),
+            1, border_radius=5
+        )
+
+        for i, linea in enumerate(lineas):
+            img = f_efecto.render(linea, True, T.TINTA)
+            capa.blit(
+                img,
+                img.get_rect(center=(w // 2, y + 12 + i * 19))
+            )
+
+        y += alto + 7
+
+        # ------------------------------------------------ rumor
         if mentira_txt:
-            P.texto(s, "Rumor: " + mentira_txt, P.fuente(21, True), (170, 60, 50), (16, y), w - 32); y += 22
+            f = P.fuente(14, True)
+            lineas = P.wrap("Rumor: " + mentira_txt, f, w - 64)
+
+            for linea in lineas[:2]:
+                img = f.render(linea, True, (155, 65, 48))
+                capa.blit(img, img.get_rect(center=(w // 2, y)))
+                y += 17
+
+        # ------------------------------------------------ riesgo
         if c.get("riesgo"):
-            P.texto(s, "Riesgo: " + c["riesgo"], P.fuente(20, True), (170, 60, 50), (16, y), w - 32)
-        pygame.draw.circle(s, T.DORADO, (46, h - 34), 24)
-        pygame.draw.circle(s, T.BLANCO, (46, h - 34), 24, 2)
-        num = P.fuente(34, True).render(str(of.coste), True, T.TINTA)
-        s.blit(num, (46 - num.get_width() // 2, h - 34 - num.get_height() // 2))
+            f = P.fuente(14, True)
+            lineas = P.wrap("Riesgo: " + c["riesgo"], f, w - 64)
+
+            for linea in lineas[:2]:
+                img = f.render(linea, True, (155, 65, 48))
+                capa.blit(img, img.get_rect(center=(w // 2, y)))
+                y += 17
+
+        # ------------------------------------------------ coste
+        centro = (w // 2, h - 43)
+
+        pygame.draw.circle(capa, (125, 85, 48), centro, 21)
+        pygame.draw.circle(capa, T.DORADO, centro, 18)
+        pygame.draw.circle(capa, T.TINTA, centro, 18, 1)
+
+        f_coste = P.fuente(25, True)
+        coste_img = f_coste.render(str(of.coste), True, T.TINTA)
+
+        capa.blit(
+            coste_img,
+            coste_img.get_rect(center=centro)
+        )
+
         if of.coste == 0:
-            P.texto(s, "gratis", P.fuente(22), T.TINTA_SUAVE, (78, h - 44))
-        base.blit(s, (pad, pad))
+            f = P.fuente(14, True)
+            gratis = f.render("GRATIS", True, T.TINTA_SUAVE)
+            capa.blit(
+                gratis,
+                gratis.get_rect(center=(w // 2, h - 14))
+            )
+
+        base.blit(capa, (0, 0))
         return base
+
     return _cached(clave, mk)
+
+
+def _carta_reserva(of, mentira_txt, w, h):
+    """Diseño anterior: reserva si falta la plantilla artística."""
+    c = of.carta
+    esp = bool(c.get("especial"))
+
+    base = P.hoja(
+        w, h,
+        (252, 232, 170) if esp else T.CREMA,
+        semilla=sum(map(ord, c["id"]))
+    )
+
+    pad = (base.get_width() - w) // 2
+    s = pygame.Surface((w, h), pygame.SRCALPHA)
+
+    nombre_t, col = T.TIPO_CARTA.get(
+        "especial" if esp else c["tipo"],
+        (c["tipo"], (150, 150, 150))
+    )
+
+    pygame.draw.rect(s, col, (14, 12, w - 28, 26))
+    img = P.fuente(22, True).render(nombre_t.upper(), True, T.BLANCO)
+    s.blit(img, ((w - img.get_width()) // 2, 16))
+
+    y = 48
+    y += P.texto(s, c["nombre"], P.fuente(28, True),
+                 T.TINTA, (16, y), w - 32)
+    y += 4
+
+    pygame.draw.line(s, T.TINTA_SUAVE, (16, y), (w - 16, y), 1)
+    y += 6
+
+    y += P.texto(s, c["texto"], P.fuente(21),
+                 T.TINTA_SUAVE, (16, y), w - 32, interlineado=0.95) + 4
+
+    f = P.fuente(22, True)
+    lineas = P.wrap(c["efecto"], f, w - 44)
+    alto = len(lineas) * 21 + 10
+
+    pygame.draw.rect(
+        s, T.CREMA_OSC if not esp else (244, 214, 140),
+        (12, y, w - 24, alto), border_radius=4
+    )
+
+    pygame.draw.rect(
+        s, T.TINTA_SUAVE,
+        (12, y, w - 24, alto), 1, border_radius=4
+    )
+
+    for i, linea in enumerate(lineas):
+        s.blit(f.render(linea, True, T.TINTA), (20, y + 5 + i * 21))
+
+    y += alto + 4
+
+    if mentira_txt:
+        P.texto(s, "Rumor: " + mentira_txt, P.fuente(21, True),
+                (170, 60, 50), (16, y), w - 32)
+        y += 22
+
+    if c.get("riesgo"):
+        P.texto(s, "Riesgo: " + c["riesgo"], P.fuente(20, True),
+                (170, 60, 50), (16, y), w - 32)
+
+    pygame.draw.circle(s, T.DORADO, (46, h - 34), 24)
+    pygame.draw.circle(s, T.BLANCO, (46, h - 34), 24, 2)
+
+    num = P.fuente(34, True).render(str(of.coste), True, T.TINTA)
+    s.blit(num, (46 - num.get_width() // 2,
+                 h - 34 - num.get_height() // 2))
+
+    if of.coste == 0:
+        P.texto(s, "gratis", P.fuente(22), T.TINTA_SUAVE, (78, h - 44))
+
+    base.blit(s, (pad, pad))
+    return base
 
 
 def apagar(surf):
