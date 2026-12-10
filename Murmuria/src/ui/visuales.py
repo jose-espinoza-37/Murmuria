@@ -297,6 +297,82 @@ def _carta_reserva(of, mentira_txt, w, h):
     return base
 
 
+def _carta_reserva(of, mentira_txt, w, h):
+    """Diseño anterior: reserva si falta la plantilla artística."""
+    c = of.carta
+    esp = bool(c.get("especial"))
+
+    base = P.hoja(
+        w, h,
+        (252, 232, 170) if esp else T.CREMA,
+        semilla=sum(map(ord, c["id"]))
+    )
+
+    pad = (base.get_width() - w) // 2
+    s = pygame.Surface((w, h), pygame.SRCALPHA)
+
+    nombre_t, col = T.TIPO_CARTA.get(
+        "especial" if esp else c["tipo"],
+        (c["tipo"], (150, 150, 150))
+    )
+
+    pygame.draw.rect(s, col, (14, 12, w - 28, 26))
+    img = P.fuente(22, True).render(nombre_t.upper(), True, T.BLANCO)
+    s.blit(img, ((w - img.get_width()) // 2, 16))
+
+    y = 48
+    y += P.texto(s, c["nombre"], P.fuente(28, True),
+                 T.TINTA, (16, y), w - 32)
+    y += 4
+
+    pygame.draw.line(s, T.TINTA_SUAVE, (16, y), (w - 16, y), 1)
+    y += 6
+
+    y += P.texto(s, c["texto"], P.fuente(21),
+                 T.TINTA_SUAVE, (16, y), w - 32, interlineado=0.95) + 4
+
+    f = P.fuente(22, True)
+    lineas = P.wrap(c["efecto"], f, w - 44)
+    alto = len(lineas) * 21 + 10
+
+    pygame.draw.rect(
+        s, T.CREMA_OSC if not esp else (244, 214, 140),
+        (12, y, w - 24, alto), border_radius=4
+    )
+
+    pygame.draw.rect(
+        s, T.TINTA_SUAVE,
+        (12, y, w - 24, alto), 1, border_radius=4
+    )
+
+    for i, linea in enumerate(lineas):
+        s.blit(f.render(linea, True, T.TINTA), (20, y + 5 + i * 21))
+
+    y += alto + 4
+
+    if mentira_txt:
+        P.texto(s, "Rumor: " + mentira_txt, P.fuente(21, True),
+                (170, 60, 50), (16, y), w - 32)
+        y += 22
+
+    if c.get("riesgo"):
+        P.texto(s, "Riesgo: " + c["riesgo"], P.fuente(20, True),
+                (170, 60, 50), (16, y), w - 32)
+
+    pygame.draw.circle(s, T.DORADO, (46, h - 34), 24)
+    pygame.draw.circle(s, T.BLANCO, (46, h - 34), 24, 2)
+
+    num = P.fuente(34, True).render(str(of.coste), True, T.TINTA)
+    s.blit(num, (46 - num.get_width() // 2,
+                 h - 34 - num.get_height() // 2))
+
+    if of.coste == 0:
+        P.texto(s, "gratis", P.fuente(22), T.TINTA_SUAVE, (78, h - 44))
+
+    base.blit(s, (pad, pad))
+    return base
+
+
 def apagar(surf):
     """Carta no seleccionable: se oscurece/entibia conservando la transparencia."""
     s = surf.copy()

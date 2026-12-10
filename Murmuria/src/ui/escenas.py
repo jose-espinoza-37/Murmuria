@@ -287,10 +287,22 @@ class Eleccion(Escena):
 
     def actualizar(self, dt):
         super().actualizar(dt)
+
+        # Animar el giro de cada carta según su estado de selección
+        for i in range(len(self.ofs)):
+            objetivo = 1.0 if i in self.sel else 0.0
+
+            velocidad = dt / 0.30
+
+            if self.giros[i] < objetivo:
+                self.giros[i] = min(objetivo, self.giros[i] + velocidad)
+            elif self.giros[i] > objetivo:
+                self.giros[i] = max(objetivo, self.giros[i] - velocidad)
+
         if self.t > self.t_inicio and not self.listo:
             self.tiempo -= dt
             if self.tiempo <= 0:
-                self.pasar()                # tiempo agotado: acción pasiva (§2.2)
+                self.pasar()
 
     def dibujar(self, s):
         super().dibujar(s)
@@ -305,24 +317,79 @@ class Eleccion(Escena):
             p = max(0.0, min(1.0, (self.t - 0.12 * i) / 0.45))
             if p <= 0:
                 continue
-            face = V.carta(o,a.etiqueta_mentira(o),self.caja,self.W_C,self.H_C,visual=self.app.visual,rol=a.rol)
+
+            face = V.carta(
+                o,
+                a.etiqueta_mentira(o),
+                self.caja,
+                self.W_C,
+                self.H_C,
+                visual=self.app.visual,
+                rol=a.rol
+            )
+
             ok = self.asequible(i)
+
             if not ok:
                 face = V.apagar(face)
+
             r = self.rects[i]
             sobre = r.collidepoint(self.app.mouse) and ok and self.t > 0.6
+
+            # ------------------------------------------------ giro
+            giro = self.giros[i]
+
+            # Suavizar el movimiento
+            giro_suave = giro * giro * (3 - 2 * giro)
+
+            # En la mitad del giro cambia del frente al reverso
+            if giro_suave >= 0.5 and self.reverso is not None:
+                cara_actual = pygame.transform.smoothscale(
+                    self.reverso,
+                    (self.W_C, self.H_C)
+                )
+            else:
+                cara_actual = face
+
+            # Factor de escala horizontal: 1 -> 0 -> 1
+            factor = abs(1.0 - 2.0 * giro_suave)
+            factor = max(0.025, factor)
+
+            ancho = max(2, int(self.W_C * factor))
+
+            img = pygame.transform.smoothscale(
+                cara_actual,
+                (ancho, self.H_C)
+            )
+
+            # Elevación de cartas
             dy = -26 if i in self.sel else (-12 if sobre else 0)
+
+            # Animación de reparto
             ease = math.sin(p * math.pi / 2)
-            w = max(2, int(face.get_width() * ease))
-            img = pygame.transform.smoothscale(face, (w, face.get_height())) if ease < 1 else face
-            if sobre and ease >= 1:
-                img = pygame.transform.rotozoom(face, math.sin(self.t * 6) * 1.2, 1.02)
-            cx, cy = r.centerx, r.centery + dy + int((1 - ease) * 40)
+
+            cx = r.centerx
+            cy = r.centery + dy + int((1 - ease) * 40)
+
+            # Resplandor de selección
             if i in self.sel:
-                halo = pygame.Surface((img.get_width() + 24, img.get_height() + 24), pygame.SRCALPHA)
-                pygame.draw.rect(halo, T.DORADO + (200,), halo.get_rect(), border_radius=14)
+                halo = pygame.Surface(
+                    (self.W_C + 24, self.H_C + 24),
+                    pygame.SRCALPHA
+                )
+
+                pygame.draw.rect(
+                    halo,
+                    T.DORADO + (200,),
+                    halo.get_rect(),
+                    border_radius=14
+                )
+
                 s.blit(halo, halo.get_rect(center=(cx, cy)))
+
+            # Dibujar carta
             s.blit(img, img.get_rect(center=(cx, cy)))
+
             P.texto(s, "[%d]" % (i + 1), P.fuente(24, True), T.BLANCO, (r.x + 8, r.y + self.H_C + 14))
             if o.especial:
                 P.texto(s, "4.ª carta: se juega junto a otra", P.fuente(22, True), T.BLANCO,
