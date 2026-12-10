@@ -1,0 +1,50 @@
+=== MURMURIA · seed=None · B=Roque ===
+
+--- RONDA 1 ---
+Cajas: A=400 B=220 (Roque) · L̄=0.0 · S=-25.0 · D_A=0
+Ofertas A: A3(70), A5(41), A2(50)
+Ofertas B: B1(25), B3(35), B2(25)
+A elige A2 (caja 350)
+B elige B1 (caja 195)
+Minimapa: 40 eventos (18 contactos)
+Niveles: sin_influencia=7, amarillo=5, naranja=0, rojo=0 · L̄=24.9
+Compras A=13 B=12 NPC=11 · +A 188 +B 169
+Cajas al cierre: A=446, B=254, Gaspar=178, Leandro=187, Tomás=197, Iselda=198
+
+--- RONDA 2 ---
+Cajas: A=446 B=254 (Roque) · L̄=20.4 · S=-12.6 · D_A=2
+Ofertas A: A2(70), A9(40), A6(80)
+Ofertas B: B1(25), B6(20), B5(25)
+A: acción pasiva
+B elige B1 (caja 229)
+Minimapa: 6 eventos (0 contactos)
+Niveles: sin_influencia=9, amarillo=3, naranja=0, rojo=0 · L̄=15.6
+Compras A=11 B=13 NPC=12 · +A 161 +B 194
+Cajas al cierre: A=484, B=318, Gaspar=166, Leandro=154, Tomás=166, Iselda=176
+
+--- RONDA 3 ---
+Cajas: A=484 B=318 (Roque) · L̄=12.7 · S=-21.3 · D_A=2
+Ofertas A: A6(80), A9(40), A5(41)
+Ofertas B: B5(25), B2(25), B9(5)
+A: acción pasiva
+B: acción pasiva
+Minimapa: 0 eventos (0 contactos)
+Niveles: sin_influencia=9, amarillo=3, naranja=0, rojo=0 · L̄=12.7
+Compras A=10 B=12 NPC=14 · +A 141 +B 169
+Cajas al cierre: A=519, B=373, Gaspar=145, Leandro=134, Tomás=156, Iselda=169
+
+--- RONDA 4 ---
+Cajas: A=519 B=373 (Roque) · L̄=10.2 · S=-26.3 · D_A=2
+Ofertas A: A2(70), A4(30), A5(40)
+Ofertas B: B5(25), B8(5), B1(25)
+A elige A5 (caja 479)
+B elige B8 (caja 368)
+Minimapa: 12 eventos (3 contactos)
+Niveles: sin_influencia=8, amarillo=3, naranja=1, rojo=0 · L̄=20.0
+Compras A=13 B=11 NPC=12 · +A 189 +B 163
+Cajas al cierre: A=551, B=475, Gaspar=104, Leandro=118, Tomás=124, Iselda=141
+
+--- RONDA 5 ---
+Cajas: A=551 B=475 (Roque) · L̄=16.2 · S=-36.4 · D_A=2
+Ofertas A: A1(50), A5(40), A6(80)
+Ofertas B: B1(25), B3(35), B5(25)

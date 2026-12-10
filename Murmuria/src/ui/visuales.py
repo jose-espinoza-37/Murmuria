@@ -87,7 +87,7 @@ def carta(of, mentira_txt, caja, w=262, h=392, visual=None, rol=None):
     c = of.carta
     rol = rol or ("A" if c["id"].startswith("A") else "B")
 
-    clave = ("carta", c["id"], of.coste, mentira_txt, w, h)
+    clave = ("carta", c["id"], of.coste, mentira_txt, w, h, visual is not None)
 
     def mk():
         # ------------------------------------------------ plantilla artística

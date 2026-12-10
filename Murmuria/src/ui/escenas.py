@@ -186,31 +186,54 @@ class Informe(Escena):
 class Eleccion(Escena):
     W_C, H_C = 262, 392
 
+    
     def __init__(self, app):
         super().__init__(app)
         a = app.sesion
         self.ofs = a.ofertas()
         self.caja = a.informe()["dinero"]
         self.tiempo = a.tiempo_eleccion
-        self.sel = []                       # índices
-
-        # Animación de giro individual para cada carta (0 = frente, 1 = reverso)
-        self.giros = [0.0 for _ in self.ofs]
-
-        # Reverso correspondiente al jugador
-        ruta_reverso = (
-            self.app.visual.assets / "cartas" /
-            ("reverso_%s.png" % a.rol)
-        )
-        self.reverso = self.app.visual.imagen(ruta_reverso)
+        self.sel = []
 
         self.nm = [i for i, o in enumerate(self.ofs) if not o.especial]
         self.hay_esp = any(o.especial for o in self.ofs)
         self.rects = self._rects()
+
         self.listo = False
-        self.t_inicio = 0.9                 # tras la animación de reparto
-        self.b_ok = P.Boton((T.W // 2 + 100, 640, 330, 58), "Confirmar", T.DORADO, 36, activo=False)
-        self.b_pasar = P.Boton((T.W // 2 - 300, 640, 380, 58), "Atender el negocio (pasar)", tam=28)
+        self.fase = "reparto"
+        self.t_anim = 0.0
+
+        # Duraciones de las animaciones
+        self.t_reparto = 0.48
+        self.t_revelado = 0.65
+        self.t_retirada = 0.90
+        self.separacion = 0.15
+
+        # Reverso correspondiente al jugador A o B
+        ruta = (
+            self.app.visual.assets / "cartas" /
+            ("reverso_%s.png" % a.rol)
+        )
+        reverso = self.app.visual.imagen(ruta)
+
+        self.reverso = (
+            pygame.transform.smoothscale(
+                reverso, (self.W_C, self.H_C)
+            )
+            if reverso is not None else None
+        )
+
+        self.retirada_indices = []
+
+        self.b_ok = P.Boton(
+            (T.W // 2 + 100, 640, 330, 58),
+            "Confirmar", T.DORADO, 36, activo=False
+        )
+        self.b_pasar = P.Boton(
+            (T.W // 2 - 300, 640, 380, 58),
+            "Atender el negocio (pasar)", tam=28
+        )
+
 
     def _rects(self):
         n = len(self.ofs)
@@ -256,12 +279,16 @@ class Eleccion(Escena):
         else:
             self.app.avatar(a.rol).poner_estado(self.app.estado_base(a.rol))
 
+
     def confirmar(self):
-        if self.listo or not self.sel:
+        if self.listo or not self.sel or self.fase != "elegir":
             return
+
         self.listo = True
-        self.app.sesion.elegir([self.ofs[i].id for i in self.sel])
-        self.sig = Espera(self.app)
+        self.fase = "retirada"
+        self.t_anim = 0.0
+        self.retirada_indices = list(self.sel)
+
 
     def pasar(self):
         if self.listo:
@@ -270,136 +297,357 @@ class Eleccion(Escena):
         self.app.sesion.pasiva()
         self.sig = Espera(self.app)
 
+
     def evento(self, e):
-        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and self.t > 0.6:
+        if self.fase != "elegir" or self.listo:
+            return
+
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             for i in reversed(range(len(self.ofs))):
                 if self.rects[i].collidepoint(e.pos):
-                    self.alternar(i); return
+                    self.alternar(i)
+                    return
+
             if self.b_ok.clic(e.pos):
                 self.confirmar()
             elif self.b_pasar.clic(e.pos):
                 self.pasar()
+
         elif e.type == pygame.KEYDOWN:
-            if pygame.K_1 <= e.key <= pygame.K_4 and e.key - pygame.K_1 < len(self.ofs):
-                self.alternar(e.key - pygame.K_1)
+            if pygame.K_1 <= e.key <= pygame.K_4:
+                i = e.key - pygame.K_1
+                if i < len(self.ofs):
+                    self.alternar(i)
+
             elif e.key in (pygame.K_RETURN, pygame.K_SPACE):
                 self.confirmar()
+
+
 
     def actualizar(self, dt):
         super().actualizar(dt)
 
-        # Animar el giro de cada carta según su estado de selección
-        for i in range(len(self.ofs)):
-            objetivo = 1.0 if i in self.sel else 0.0
+        if self.fase == "reparto":
+            self.t_anim += dt
 
-            velocidad = dt / 0.30
+            duracion = (
+                (len(self.ofs) - 1) * self.separacion
+                + self.t_reparto
+            )
 
-            if self.giros[i] < objetivo:
-                self.giros[i] = min(objetivo, self.giros[i] + velocidad)
-            elif self.giros[i] > objetivo:
-                self.giros[i] = max(objetivo, self.giros[i] - velocidad)
+            if self.t_anim >= duracion:
+                self.fase = "revelado"
+                self.t_anim = 0.0
 
-        if self.t > self.t_inicio and not self.listo:
+        elif self.fase == "revelado":
+            self.t_anim += dt
+
+            duracion = (
+                (len(self.ofs) - 1) * 0.09
+                + self.t_revelado
+            )
+
+            if self.t_anim >= duracion:
+                self.fase = "elegir"
+                self.t_anim = 0.0
+
+        elif self.fase == "retirada":
+            self.t_anim += dt
+
+            duracion = (
+                (len(self.retirada_indices) - 1) * 0.08
+                + self.t_retirada
+            )
+
+            if self.t_anim >= duracion:
+                a = self.app.sesion
+                a.elegir([
+                    self.ofs[i].id
+                    for i in self.retirada_indices
+                ])
+                self.sig = Espera(self.app)
+
+        elif self.fase == "elegir" and not self.listo:
             self.tiempo -= dt
+
             if self.tiempo <= 0:
                 self.pasar()
+  
 
     def dibujar(self, s):
         super().dibujar(s)
+
         a = self.app.sesion
         gasto = self.coste_sel()
-        cabecera(s, self.app, "Semana %d - tu jugada" % a.ronda, self.caja - gasto)
+
+        cabecera(
+            s, self.app,
+            "Semana %d - tu jugada" % a.ronda,
+            self.caja - gasto
+        )
+
         self.app.dibujar_marcador(s)
         self.app.avatar(a.rol).dibujar(s, (118, 712), 0.5)
-        P.barra_tiempo(s, (T.W // 2 - 250, 22, 500, 20), self.tiempo / a.tiempo_eleccion)
-        P.texto(s, "%d s" % max(0, math.ceil(self.tiempo)), P.fuente(30, True), T.TINTA, (T.W // 2 + 262, 20))
+
+        P.barra_tiempo(
+            s,
+            (T.W // 2 - 250, 22, 500, 20),
+            self.tiempo / a.tiempo_eleccion
+        )
+
+        P.texto(
+            s, "%d s" % max(0, math.ceil(self.tiempo)),
+            P.fuente(30, True), T.TINTA,
+            (T.W // 2 + 262, 20)
+        )
+
         for i, o in enumerate(self.ofs):
-            p = max(0.0, min(1.0, (self.t - 0.12 * i) / 0.45))
-            if p <= 0:
+            r = self.rects[i]
+
+            # -------------------------------------------------
+            # 1. REPARTO: las cartas llegan desde arriba
+            # -------------------------------------------------
+            if self.fase == "reparto":
+                p = (
+                    self.t_anim - i * self.separacion
+                ) / self.t_reparto
+
+                p = max(0.0, min(1.0, p))
+                ease = 1 - (1 - p) ** 3
+
+                if p <= 0:
+                    continue
+
+                y = -self.H_C - 20 + (
+                    r.y + self.H_C + 20
+                ) * ease
+
+                img = self.reverso
+
+                if img is None:
+                    img = V.carta(
+                        o, a.etiqueta_mentira(o),
+                        self.caja, self.W_C, self.H_C,
+                        visual=self.app.visual
+                    )
+
+                s.blit(img, (r.x, int(y)))
                 continue
 
-            face = V.carta(
-                o,
-                a.etiqueta_mentira(o),
-                self.caja,
-                self.W_C,
-                self.H_C,
-                visual=self.app.visual,
-                rol=a.rol
-            )
+            # -------------------------------------------------
+            # 2. REVELADO: las cartas giran y muestran su texto
+            # -------------------------------------------------
+            if self.fase == "revelado":
+                p = (
+                    self.t_anim - i * 0.09
+                ) / self.t_revelado
 
-            ok = self.asequible(i)
+                p = max(0.0, min(1.0, p))
 
-            if not ok:
-                face = V.apagar(face)
+                if p <= 0:
+                    img = self.reverso
+                    if img is None:
+                        img = V.carta(
+                            o, a.etiqueta_mentira(o),
+                            self.caja, self.W_C, self.H_C,
+                            visual=self.app.visual
+                        )
+                    s.blit(img, r)
+                    continue
 
-            r = self.rects[i]
-            sobre = r.collidepoint(self.app.mouse) and ok and self.t > 0.6
-
-            # ------------------------------------------------ giro
-            giro = self.giros[i]
-
-            # Suavizar el movimiento
-            giro_suave = giro * giro * (3 - 2 * giro)
-
-            # En la mitad del giro cambia del frente al reverso
-            if giro_suave >= 0.5 and self.reverso is not None:
-                cara_actual = pygame.transform.smoothscale(
-                    self.reverso,
-                    (self.W_C, self.H_C)
-                )
-            else:
-                cara_actual = face
-
-            # Factor de escala horizontal: 1 -> 0 -> 1
-            factor = abs(1.0 - 2.0 * giro_suave)
-            factor = max(0.025, factor)
-
-            ancho = max(2, int(self.W_C * factor))
-
-            img = pygame.transform.smoothscale(
-                cara_actual,
-                (ancho, self.H_C)
-            )
-
-            # Elevación de cartas
-            dy = -26 if i in self.sel else (-12 if sobre else 0)
-
-            # Animación de reparto
-            ease = math.sin(p * math.pi / 2)
-
-            cx = r.centerx
-            cy = r.centery + dy + int((1 - ease) * 40)
-
-            # Resplandor de selección
-            if i in self.sel:
-                halo = pygame.Surface(
-                    (self.W_C + 24, self.H_C + 24),
-                    pygame.SRCALPHA
+                giro = p
+                ancho_factor = max(
+                    0.006,
+                    abs(1 - 2 * giro)
                 )
 
-                pygame.draw.rect(
-                    halo,
-                    T.DORADO + (200,),
-                    halo.get_rect(),
-                    border_radius=14
+                if giro < 0.5 or self.reverso is None:
+                    cara = self.reverso or V.carta(
+                        o, a.etiqueta_mentira(o),
+                        self.caja, self.W_C, self.H_C,
+                        visual=self.app.visual
+                    )
+                else:
+                    cara = V.carta(
+                        o, a.etiqueta_mentira(o),
+                        self.caja, self.W_C, self.H_C,
+                        visual=self.app.visual
+                    )
+
+                ancho = max(
+                    2, int(self.W_C * ancho_factor)
                 )
 
-                s.blit(halo, halo.get_rect(center=(cx, cy)))
+                img = pygame.transform.smoothscale(
+                    cara, (ancho, self.H_C)
+                )
 
-            # Dibujar carta
-            s.blit(img, img.get_rect(center=(cx, cy)))
+                s.blit(img, img.get_rect(center=r.center))
+                continue
 
-            P.texto(s, "[%d]" % (i + 1), P.fuente(24, True), T.BLANCO, (r.x + 8, r.y + self.H_C + 14))
-            if o.especial:
-                P.texto(s, "4.ª carta: se juega junto a otra", P.fuente(22, True), T.BLANCO,
-                        (r.x - 20, r.y - 26), self.W_C + 40, centrado=True)
-        info = "Elige una carta" + (" (o una normal + la especial)" if self.hay_esp else "")
+            # -------------------------------------------------
+            # 3. ELEGIR: las cartas muestran su contenido
+            # -------------------------------------------------
+            if self.fase == "elegir":
+                face = V.carta(
+                    o, a.etiqueta_mentira(o),
+                    self.caja, self.W_C, self.H_C,
+                    visual=self.app.visual
+                )
+
+                ok = self.asequible(i)
+
+                if not ok:
+                    face = V.apagar(face)
+
+                sobre = (
+                    r.collidepoint(self.app.mouse)
+                    and ok
+                )
+
+                dy = -26 if i in self.sel else (
+                    -12 if sobre else 0
+                )
+
+                img = face
+
+                if sobre:
+                    img = pygame.transform.rotozoom(
+                        face,
+                        math.sin(self.t * 6) * 1.2,
+                        1.02
+                    )
+
+                cx = r.centerx
+                cy = r.centery + dy
+
+                if i in self.sel:
+                    halo = pygame.Surface(
+                        (self.W_C + 24, self.H_C + 24),
+                        pygame.SRCALPHA
+                    )
+                    pygame.draw.rect(
+                        halo,
+                        T.DORADO + (200,),
+                        halo.get_rect(),
+                        border_radius=14
+                    )
+                    s.blit(
+                        halo,
+                        halo.get_rect(center=(cx, cy))
+                    )
+
+                s.blit(
+                    img,
+                    img.get_rect(center=(cx, cy))
+                )
+
+                P.texto(
+                    s, "[%d]" % (i + 1),
+                    P.fuente(24, True), T.BLANCO,
+                    (r.x + 8, r.y + self.H_C + 14)
+                )
+
+                if o.especial:
+                    P.texto(
+                        s,
+                        "4.ª carta: se juega junto a otra",
+                        P.fuente(22, True),
+                        T.BLANCO,
+                        (r.x - 20, r.y - 26),
+                        self.W_C + 40,
+                        centrado=True
+                    )
+
+                continue
+
+            # -------------------------------------------------
+            # 4. RETIRADA: las elegidas giran y bajan
+            # -------------------------------------------------
+            if self.fase == "retirada":
+                if i not in self.retirada_indices:
+                    face = V.carta(
+                        o, a.etiqueta_mentira(o),
+                        self.caja, self.W_C, self.H_C,
+                        visual=self.app.visual
+                    )
+                    s.blit(face, r)
+                    continue
+
+                orden = self.retirada_indices.index(i)
+
+                p = (
+                    self.t_anim - orden * 0.08
+                ) / self.t_retirada
+
+                p = max(0.0, min(1.0, p))
+
+                # Giro de frente a reverso
+                giro = min(1.0, p * 2)
+                factor = max(
+                    0.025,
+                    abs(1 - 2 * giro)
+                )
+
+                if giro < 0.5 or self.reverso is None:
+                    cara = V.carta(
+                        o, a.etiqueta_mentira(o),
+                        self.caja, self.W_C, self.H_C,
+                        visual=self.app.visual
+                    )
+                else:
+                    cara = self.reverso
+
+                ancho = max(
+                    2, int(self.W_C * factor)
+                )
+
+                img = pygame.transform.smoothscale(
+                    cara, (ancho, self.H_C)
+                )
+
+                # Deslizamiento hacia abajo después del giro
+                movimiento = max(0.0, (p - 0.35) / 0.65)
+                movimiento = min(1.0, movimiento)
+                movimiento = movimiento ** 2 * (
+                    3 - 2 * movimiento
+                )
+
+                y = r.y + int(650 * movimiento)
+
+                s.blit(img, img.get_rect(
+                    center=(r.centerx, y + self.H_C // 2)
+                ))
+
+        # -------------------------------------------------
+        # Información y botones
+        # -------------------------------------------------
+        info = "Elige una carta"
+
+        if self.hay_esp:
+            info += " (o una normal + la especial)"
+
         if self.sel:
-            info = "Coste total: %d  ·  Te quedarían: %d" % (gasto, self.caja - gasto)
-        P.texto(s, info, P.fuente(30, True), T.BLANCO, (0, 600), T.W, centrado=True)
-        self.b_ok.dibujar(s, self.app.mouse); self.b_pasar.dibujar(s, self.app.mouse)
+            info = (
+                "Coste total: %d  ·  Te quedarían: %d"
+                % (gasto, self.caja - gasto)
+            )
 
+        if self.fase == "reparto":
+            info = "El crupier está repartiendo las cartas..."
+        elif self.fase == "revelado":
+            info = "Revelando las cartas..."
+
+        P.texto(
+            s, info,
+            P.fuente(30, True),
+            T.BLANCO,
+            (0, 600), T.W,
+            centrado=True
+        )
+
+        self.b_ok.dibujar(s, self.app.mouse)
+        self.b_pasar.dibujar(s, self.app.mouse)
 
 # ----------------------------------------------------------------------- espera
 class Espera(Escena):
