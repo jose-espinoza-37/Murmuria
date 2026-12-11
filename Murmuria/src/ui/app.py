@@ -19,7 +19,8 @@ class App:
     def __init__(self, bot="heur", seed=None, headless=False, cfg=None, visual=None):
         pygame.init()
         pygame.display.set_caption("Murmuria")
-        flags = 0 if headless else (pygame.SCALED | pygame.RESIZABLE)
+        flags = 0 if headless else (pygame.FULLSCREEN | pygame.SCALED)
+        #flags = 0 if headless else (pygame.SCALED | pygame.RESIZABLE)
         self.pantalla = pygame.display.set_mode((T.W, T.H), flags)
         self.reloj = pygame.time.Clock()
         self.cfg = cfg or cargar_config()

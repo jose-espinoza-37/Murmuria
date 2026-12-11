@@ -46,55 +46,36 @@ class Escena:
 class Menu(Escena):
     def __init__(self, app):
         super().__init__(app)
-        self.b_a = P.Boton((340, 326, 600, 60), "Jugar como Don Aurelio (el que susurra)")
-        self.b_b = P.Boton((340, 396, 600, 60), "Jugar como comerciante (el que sufre)")
-        self.b_red = P.Boton((340, 466, 600, 60), "Partida en red (2 PCs)", T.DORADO)
-        self.b_bot = P.Boton((340, 536, 600, 50), "", tam=26)
-        self.b_ayuda = P.Boton((340, 604, 290, 52), "Cómo jugar", tam=30)
-        self.b_salir = P.Boton((650, 604, 290, 52), "Salir", tam=30)
-        self._actualizar_bot()
 
-    def _actualizar_bot(self):
-        self.b_bot.etiqueta = "Rival (modo local): " + ("astuto" if self.app.bot == "heur" else "al azar") + "  (clic para cambiar)"
-        self.b_bot._cache.clear()
+        # ---------------------------------------------------------
+        # Fondo de la tienda
+        # ---------------------------------------------------------
+        ruta_fondo = (
+            self.app.visual.assets
+            / "menu"
+            / "escenario"
+            / "fondo_tienda.png"
+        )
+
+        self.fondo = self.app.visual.imagen(ruta_fondo)
+
+        if self.fondo is not None:
+            self.fondo = pygame.transform.smoothscale(
+                self.fondo,
+                (T.W, T.H)
+            )
 
     def evento(self, e):
-        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-            if self.b_a.clic(e.pos):
-                self.app.nueva_partida("A")
-            elif self.b_b.clic(e.pos):
-                self.app.nueva_partida("B")
-            elif self.b_red.clic(e.pos):
-                self.sig = MenuRed(self.app)
-            elif self.b_bot.clic(e.pos):
-                self.app.bot = "azar" if self.app.bot == "heur" else "heur"
-                self._actualizar_bot()
-            elif self.b_ayuda.clic(e.pos):
-                self.sig = Ayuda(self.app, lambda: Menu(self.app))
-            elif self.b_salir.clic(e.pos):
-                self.app.salir = True
+        # Por ahora, ESC permite salir del menú.
+        if e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
+            self.app.salir = True
 
     def dibujar(self, s):
-        super().dibujar(s)
-        ang = math.sin(self.t * 1.2) * 1.2
-        titulo = P.hoja(760, 210, T.CREMA, semilla=11, rayas=None)
-        t = pygame.Surface((760, 210), pygame.SRCALPHA)
-        img = P.fuente(150, True).render("MURMURIA", True, T.TINTA)
-        t.blit(img, ((760 - img.get_width()) // 2, 20))
-        P.texto(t, "Una mentira bien contada vale más que una moneda.", P.fuente(32), T.TINTA_SUAVE,
-                (0, 150), 760, centrado=True)
-        titulo.blit(t, (titulo.get_width() // 2 - 380, titulo.get_height() // 2 - 105))
-        titulo = pygame.transform.rotozoom(titulo, ang, 1.0)
-        s.blit(titulo, ((T.W - titulo.get_width()) // 2, 60))
-        a, b = self.app.avatar("A"), self.app.avatar("B")
-        a.poner_estado("malvado" if self.b_a.rect.collidepoint(self.app.mouse) else "confiado")
-        b.poner_estado("feliz" if self.b_b.rect.collidepoint(self.app.mouse) else "neutral")
-        a.dibujar(s, (170, 704), 0.62)
-        b.dibujar(s, (1110, 704), 0.62, flip=True)
-        for b in (self.b_a, self.b_b, self.b_red, self.b_bot, self.b_ayuda, self.b_salir):
-            b.dibujar(s, self.app.mouse)
-
-
+        if self.fondo is not None:
+            s.blit(self.fondo, (0, 0))
+        else:
+            # Fondo provisional si no se encuentra la imagen.
+            s.fill(T.CREMA)
 # --------------------------------------------------------------------- informe
 class Informe(Escena):
     def __init__(self, app):
