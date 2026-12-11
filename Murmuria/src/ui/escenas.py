@@ -43,13 +43,15 @@ class Escena:
 
 
 # ------------------------------------------------------------------------ menú
+
 class Menu(Escena):
     def __init__(self, app):
         super().__init__(app)
 
-        # ---------------------------------------------------------
-        # Fondo de la tienda
-        # ---------------------------------------------------------
+        # =========================================================
+        # FONDO
+        # =========================================================
+
         ruta_fondo = (
             self.app.visual.assets
             / "menu"
@@ -57,25 +59,692 @@ class Menu(Escena):
             / "fondo_tienda.png"
         )
 
-        self.fondo = self.app.visual.imagen(ruta_fondo)
+        imagen_fondo = self.app.visual.imagen(ruta_fondo)
 
-        if self.fondo is not None:
+        if imagen_fondo is not None:
             self.fondo = pygame.transform.smoothscale(
-                self.fondo,
+                imagen_fondo,
                 (T.W, T.H)
             )
+        else:
+            self.fondo = None
+
+        # =========================================================
+        # DECORACIÓN ESTÁTICA
+        # =========================================================
+        # Formato:
+        # (nombre, archivo, x, y, ancho, alto)
+        #
+        # x, y: posición desde la esquina superior izquierda.
+        # ancho, alto: tamaño final de la imagen.
+        #
+        # MODIFICA ESTOS VALORES PARA CAMBIAR SU UBICACIÓN.
+        # =========================================================
+
+        self.decoracion_estatica = [
+            {
+                "nombre": "saco_1",
+                "archivo": "saco_1.png",
+                "pos": (890, 390),
+                "tam": (120, 160),
+            },
+            {
+                "nombre": "saco_2",
+                "archivo": "saco_2.png",
+                "pos": (1065, 575),
+                "tam": (117, 130),
+            },
+
+
+            {
+                "nombre": "caja_1",
+                "archivo": "caja_1.png",
+                "pos": (280, 465),
+                "tam": (110, 100),
+            },
+
+
+
+            {
+                "nombre": "barril",
+                "archivo": "barril.png",
+                "pos": (90, 525),
+                "tam": (116, 150),
+            },
+
+            {
+                "nombre": "estante",
+                "archivo": "estante.png",
+                "pos": (380, 390),
+                "tam": (525, 220),
+            },            
+
+            {
+                "nombre": "repisa",
+                "archivo": "repisa.png",
+                "pos": (495, 230),
+                "tam": (300, 100),
+            },
+
+        ]
+
+        # =========================================================
+        # DECORACIÓN ANIMADA
+        # =========================================================
+        # Formato:
+        # nombre, archivo, posición, tamaño,
+        # amplitud de giro, velocidad, fase inicial.
+        #
+        # La amplitud está expresada en grados.
+        #
+        # MODIFICA POS, TAM Y AMPLITUD PARA AJUSTARLOS.
+        # =========================================================
+
+        self.decoracion_animada = [
+            {
+                "nombre": "ajo_1",
+                "archivo": "ajo_1.png",
+                "pos": (250, 125),
+                "tam": (64, 217),
+                "amplitud": 3.0,
+                "velocidad": 1.5,
+                "fase": 0.0,
+            },
+
+            {
+                "nombre": "chile_2",
+                "archivo": "chile_2.png",
+                "pos": (910, 115),
+                "tam": (80, 100),
+                "amplitud": 2.5,
+                "velocidad": 1.0,
+                "fase": 1.5,
+            },
+
+            {
+                "nombre": "cuerda_1",
+                "archivo": "cuerda_1.png",
+                "pos": (980, 100),
+                "tam": (100, 160),
+                "amplitud": 0,
+                "velocidad": 0.8,
+                "fase": 2.0,
+            },
+
+            {
+                "nombre": "cartel_colgante",
+                "archivo": "cartel_colgante.png",
+                "pos": (580, 100),
+                "tam": (115, 100),
+                "amplitud": 0,
+                "velocidad": 1.1,
+                "fase": 0.8,
+            },
+        ]
+
+        # =========================================================
+        # CARGA DE IMÁGENES
+        # =========================================================
+
+        carpeta_estatica = (
+            self.app.visual.assets
+            / "menu"
+            / "decoracion"
+            / "estaticos"
+        )
+
+        carpeta_animada = (
+            self.app.visual.assets
+            / "menu"
+            / "decoracion"
+            / "animados"
+        )
+
+        # Cargar decoración estática.
+        for elemento in self.decoracion_estatica:
+            ruta = carpeta_estatica / elemento["archivo"]
+            imagen = self.app.visual.imagen(ruta)
+
+            if imagen is not None:
+                elemento["imagen"] = pygame.transform.smoothscale(
+                    imagen,
+                    elemento["tam"]
+                )
+            else:
+                elemento["imagen"] = None
+
+        # Cargar decoración animada.
+        for elemento in self.decoracion_animada:
+            ruta = carpeta_animada / elemento["archivo"]
+            imagen = self.app.visual.imagen(ruta)
+
+            if imagen is not None:
+                elemento["imagen"] = pygame.transform.smoothscale(
+                    imagen,
+                    elemento["tam"]
+                )
+            else:
+                elemento["imagen"] = None
+
+
+        # =========================================================
+        # INTERFAZ DEL MENÚ
+        # =========================================================
+
+        self.carpeta_frascos = (
+            self.app.visual.assets / "menu" / "frascos"
+        )
+
+        self.carpeta_controles = (
+            self.app.visual.assets / "menu" / "controles"
+        )
+
+        self.carpeta_elementos = (
+            self.app.visual.assets / "menu" / "elementos"
+        )
+
+        # ---------------------------------------------------------
+        # VOLUMEN
+        # ---------------------------------------------------------
+        # El nivel se conserva aunque se cambie de escena.
+        if not hasattr(self.app, "volumen_nivel"):
+            self.app.volumen_nivel = 3
+
+        self.volumen_nivel = self.app.volumen_nivel
+
+        # ---------------------------------------------------------
+        # POSICIONES DE LOS FRASCOS PRINCIPALES
+        # ---------------------------------------------------------
+        # MODIFICAR POS Y TAM PARA AJUSTAR SU UBICACIÓN.
+        # ---------------------------------------------------------
+
+        self.botones_menu = [
+            {
+                "nombre": "mentiroso",
+                "archivo": "pepinillos_mentiroso.png",
+                "pos": (585, 340),
+                "tam": (80, 120),
+                "accion": "A",
+            },
+            {
+                "nombre": "afectado",
+                "archivo": "pepinillos_afectado.png",
+                "pos": (685, 340),
+                "tam": (80, 120),
+                "accion": "B",
+            },
+            {
+                "nombre": "online",
+                "archivo": "pepinillos_online.png",
+                "pos": (785, 340),
+                "tam": (80, 120),
+                "accion": "RED",
+            },
+        ]
+
+        # ---------------------------------------------------------
+        # FLECHA "JUGAR COMO"
+        # ---------------------------------------------------------
+
+        self.flecha = {
+            "archivo": "flecha_jugar_como.png",
+            "pos": (430, 375),
+            "tam": (140, 70),
+        }
+
+        # ---------------------------------------------------------
+        # FRASCO DE CARAMELOS
+        # ---------------------------------------------------------
+
+        self.frasco_volumen = {
+            "pos": (100, 180),
+            "tam": (115, 145),
+        }
+
+        # ---------------------------------------------------------
+        # CONTROLES + Y -
+        # ---------------------------------------------------------
+
+        self.control_menos = {
+            "pos": (55, 225),
+            "tam": (40, 40),
+        }
+
+        self.control_mas = {
+            "pos": (220, 225),
+            "tam": (40, 40),
+        }
+
+        # ---------------------------------------------------------
+        # CARGA DE IMÁGENES DE LOS BOTONES
+        # ---------------------------------------------------------
+
+        for boton in self.botones_menu:
+            ruta = self.carpeta_frascos / boton["archivo"]
+            imagen = self.app.visual.imagen(ruta)
+
+            if imagen is not None:
+                boton["imagen"] = pygame.transform.smoothscale(
+                    imagen, boton["tam"]
+                )
+            else:
+                boton["imagen"] = None
+
+        # Flecha.
+        imagen = self.app.visual.imagen(
+            self.carpeta_elementos / self.flecha["archivo"]
+        )
+
+        if imagen is not None:
+            self.flecha["imagen"] = pygame.transform.smoothscale(
+                imagen, self.flecha["tam"]
+            )
+        else:
+            self.flecha["imagen"] = None
+
+        # Frasco base.
+        imagen = self.app.visual.imagen(
+            self.carpeta_frascos / "caramelos" / "frasco.png"
+        )
+
+        if imagen is not None:
+            self.imagen_frasco_volumen = pygame.transform.smoothscale(
+                imagen, self.frasco_volumen["tam"]
+            )
+        else:
+            self.imagen_frasco_volumen = None
+
+        # Niveles de caramelos.
+        self.niveles_caramelos = []
+
+        for i in range(5):
+            ruta = (
+                self.carpeta_frascos
+                / "caramelos"
+                / f"nivel_{i}.png"
+            )
+
+            imagen = self.app.visual.imagen(ruta)
+
+            if imagen is not None:
+                imagen = pygame.transform.smoothscale(
+                    imagen, self.frasco_volumen["tam"]
+                )
+
+            self.niveles_caramelos.append(imagen)
+
+        # Controles.
+        self.imagen_menos = self._cargar_interfaz(
+            self.carpeta_controles / "volumen_menos.png",
+            self.control_menos["tam"]
+        )
+
+        self.imagen_mas = self._cargar_interfaz(
+            self.carpeta_controles / "volumen_mas.png",
+            self.control_mas["tam"]
+        )
+
+        # Rectángulos para detectar clics.
+        self.rect_botones = {}
+
+        for boton in self.botones_menu:
+            self.rect_botones[boton["nombre"]] = pygame.Rect(
+                boton["pos"], boton["tam"]
+            )
+
+        self.rect_menos = pygame.Rect(
+            self.control_menos["pos"],
+            self.control_menos["tam"]
+        )
+
+        self.rect_mas = pygame.Rect(
+            self.control_mas["pos"],
+            self.control_mas["tam"]
+        )
+
+        # =========================================================
+        # AUDIO OPCIONAL
+        # =========================================================
+
+        self._inicializar_audio()
+
+
+    # =============================================================
+    # CARGA DE IMÁGENES
+    # =============================================================
+
+    def _cargar_interfaz(self, ruta, tam):
+        imagen = self.app.visual.imagen(ruta)
+
+        if imagen is None:
+            return None
+
+        return pygame.transform.smoothscale(imagen, tam)
+
+    # =============================================================
+    # AUDIO
+    # =============================================================
+
+    def _inicializar_audio(self):
+        carpeta_audio = self.app.visual.assets / "audio"
+
+        ruta_musica = (
+            carpeta_audio / "musica" / "menu_tienda.mp3"
+        )
+
+        rutas_sonidos = {
+            "boton": carpeta_audio / "efectos" / "boton_menu.mp3",
+            "volumen": carpeta_audio / "efectos" / "cambiar_volumen.mp3",
+            "seleccion": carpeta_audio / "efectos" / "seleccionar_modo.mp3",
+        }
+
+        self.sonidos = {}
+
+        # Si no existe ningún archivo de audio, no inicializamos
+        # el mezclador. El menú seguirá funcionando normalmente.
+        existen_audios = ruta_musica.exists() or any(
+            ruta.exists() for ruta in rutas_sonidos.values()
+        )
+
+        if not existen_audios:
+            return
+
+        try:
+            if not pygame.mixer.get_init():
+                pygame.mixer.init()
+
+            # Música del menú: se carga una sola vez.
+            if ruta_musica.exists():
+                if not getattr(
+                    self.app, "_musica_menu_cargada", False
+                ):
+                    pygame.mixer.music.load(str(ruta_musica))
+                    pygame.mixer.music.set_volume(
+                        self.volumen_nivel / 4
+                    )
+                    pygame.mixer.music.play(-1)
+
+                    self.app._musica_menu_cargada = True
+
+            # Efectos de sonido.
+            for nombre, ruta in rutas_sonidos.items():
+                if ruta.exists():
+                    self.sonidos[nombre] = pygame.mixer.Sound(
+                        str(ruta)
+                    )
+
+        except pygame.error:
+            self.sonidos = {}
+
+    def _reproducir_sonido(self, nombre):
+        sonido = self.sonidos.get(nombre)
+
+        if sonido is not None:
+            sonido.play()
+
+    def _aplicar_volumen(self):
+        self.volumen_nivel = max(
+            0, min(4, self.volumen_nivel)
+        )
+
+        self.app.volumen_nivel = self.volumen_nivel
+
+        volumen_real = self.volumen_nivel / 4
+
+        try:
+            if pygame.mixer.get_init():
+                pygame.mixer.music.set_volume(volumen_real)
+
+                for sonido in self.sonidos.values():
+                    sonido.set_volume(volumen_real)
+
+        except pygame.error:
+            pass
+
+    # =============================================================
+    # CAMBIAR VOLUMEN
+    # =============================================================
+
+    def _cambiar_volumen(self, cantidad):
+        nuevo_nivel = max(
+            0,
+            min(4, self.volumen_nivel + cantidad)
+        )
+
+        if nuevo_nivel == self.volumen_nivel:
+            return
+
+        self.volumen_nivel = nuevo_nivel
+        self._aplicar_volumen()
+        self._reproducir_sonido("volumen")
+
+    # =============================================================
+    # DETECTAR CLIC EN LOS FRASCOS
+    # =============================================================
+
+    def _seleccionar_modo(self, accion):
+        self._reproducir_sonido("seleccion")
+
+        if accion == "A":
+            self.app.nueva_partida("A")
+
+        elif accion == "B":
+            self.app.nueva_partida("B")
+
+        elif accion == "RED":
+            self.sig = MenuRed(self.app)
+
+
+
+
+
+
+
+
+    # =============================================================
+    # EVENTOS
+    # =============================================================
 
     def evento(self, e):
-        # Por ahora, ESC permite salir del menú.
-        if e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE:
-            self.app.salir = True
+        if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_ESCAPE:
+                self.app.salir = True
+
+        elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+
+            # -----------------------------------------------------
+            # BOTONES DE LOS MODOS DE JUEGO
+            # -----------------------------------------------------
+
+            for boton in self.botones_menu:
+                rect = self.rect_botones[boton["nombre"]]
+
+                if rect.collidepoint(e.pos):
+                    self._seleccionar_modo(boton["accion"])
+                    return
+
+            # -----------------------------------------------------
+            # CONTROL DE VOLUMEN
+            # -----------------------------------------------------
+
+            if self.rect_menos.collidepoint(e.pos):
+                self._cambiar_volumen(-1)
+                return
+
+            if self.rect_mas.collidepoint(e.pos):
+                self._cambiar_volumen(1)
+                return
+
+    # =============================================================
+    # DIBUJAR BOTÓN CON EFECTO HOVER
+    # =============================================================
+
+    def _dibujar_boton_imagen(self, s, imagen, rect, mouse):
+        if imagen is None:
+            return
+
+        if rect.collidepoint(mouse):
+            imagen_final = pygame.transform.rotozoom(
+                imagen, 0, 1.05
+            )
+
+            rect_final = imagen_final.get_rect(
+                center=rect.center
+            )
+
+            s.blit(imagen_final, rect_final)
+
+        else:
+            s.blit(imagen, rect.topleft)
+
+    # =============================================================
+    # DIBUJAR FRASCOS PRINCIPALES
+    # =============================================================
+
+    def _dibujar_botones_menu(self, s, mouse):
+        for boton in self.botones_menu:
+            self._dibujar_boton_imagen(
+                s,
+                boton["imagen"],
+                self.rect_botones[boton["nombre"]],
+                mouse
+            )
+
+    # =============================================================
+    # DIBUJAR VOLUMEN
+    # =============================================================
+
+    def _dibujar_volumen(self, s, mouse):
+
+        # Frasco base.
+        if self.imagen_frasco_volumen is not None:
+            s.blit(
+                self.imagen_frasco_volumen,
+                self.frasco_volumen["pos"]
+            )
+
+        # Nivel actual de caramelos.
+        imagen_nivel = self.niveles_caramelos[
+            self.volumen_nivel
+        ]
+
+        if imagen_nivel is not None:
+            s.blit(
+                imagen_nivel,
+                self.frasco_volumen["pos"]
+            )
+
+        # Botón menos.
+        self._dibujar_boton_imagen(
+            s,
+            self.imagen_menos,
+            self.rect_menos,
+            mouse
+        )
+
+        # Botón más.
+        self._dibujar_boton_imagen(
+            s,
+            self.imagen_mas,
+            self.rect_mas,
+            mouse
+        )
+
+    # =============================================================
+    # DIBUJAR INTERFAZ COMPLETA
+    # =============================================================
+
+    def _dibujar_interfaz(self, s):
+
+        mouse = self.app.mouse
+
+        # Flecha decorativa.
+        if self.flecha["imagen"] is not None:
+            s.blit(
+                self.flecha["imagen"],
+                self.flecha["pos"]
+            )
+
+        # Frascos principales.
+        self._dibujar_botones_menu(s, mouse)
+
+        # Volumen.
+        self._dibujar_volumen(s, mouse)
+
+
+
+    # =============================================================
+    # DIBUJAR DECORACIÓN ESTÁTICA
+    # =============================================================
+
+    def _dibujar_estatica(self, s):
+        for elemento in self.decoracion_estatica:
+            imagen = elemento["imagen"]
+
+            if imagen is None:
+                continue
+
+            s.blit(imagen, elemento["pos"])
+
+    # =============================================================
+    # DIBUJAR DECORACIÓN ANIMADA
+    # =============================================================
+
+    def _dibujar_animada(self, s):
+        for elemento in self.decoracion_animada:
+            imagen = elemento["imagen"]
+
+            if imagen is None:
+                continue
+
+            # Movimiento oscilatorio suave.
+            angulo = (
+                math.sin(
+                    self.t * elemento["velocidad"]
+                    + elemento["fase"]
+                )
+                * elemento["amplitud"]
+            )
+
+            # Rotar conservando el centro de la imagen.
+            imagen_rotada = pygame.transform.rotozoom(
+                imagen,
+                angulo,
+                1.0
+            )
+
+            x, y = elemento["pos"]
+
+            # Compensar el cambio de tamaño provocado por la rotación.
+            rect = imagen_rotada.get_rect(
+                center=(
+                    x + elemento["tam"][0] / 2,
+                    y + elemento["tam"][1] / 2
+                )
+            )
+
+            s.blit(imagen_rotada, rect)
+
+    # =============================================================
+    # DIBUJADO PRINCIPAL
+    # =============================================================
 
     def dibujar(self, s):
+
+        # 1. Fondo.
         if self.fondo is not None:
             s.blit(self.fondo, (0, 0))
         else:
-            # Fondo provisional si no se encuentra la imagen.
             s.fill(T.CREMA)
+
+        # 2. Decoración estática.
+        self._dibujar_estatica(s)
+
+        # 3. Decoración animada.
+        self._dibujar_animada(s)
+
+        # 4. Interfaz del menú.
+        self._dibujar_interfaz(s)
 # --------------------------------------------------------------------- informe
 class Informe(Escena):
     def __init__(self, app):
@@ -1047,19 +1716,19 @@ class MenuRed(Escena):
             b.dibujar(s, self.app.mouse)
 
 
-def parsear_destino(txt, puerto_def):
-    """'192.168.1.5' o '192.168.1.5:7777' -> (ip, puerto). Lanza ValueError si no sirve."""
-    txt = txt.strip()
-    if not txt:
-        raise ValueError("Escribe la IP del anfitrión.")
-    host, _, pt = txt.partition(":")
-    if not host or any(c.isspace() for c in host):
-        raise ValueError("IP no válida.")
-    if pt:
-        if not pt.isdigit() or not (1 <= int(pt) <= 65535):
-            raise ValueError("Puerto no válido.")
-        return host, int(pt)
-    return host, puerto_def
+    def parsear_destino(txt, puerto_def):
+        """'192.168.1.5' o '192.168.1.5:7777' -> (ip, puerto). Lanza ValueError si no sirve."""
+        txt = txt.strip()
+        if not txt:
+            raise ValueError("Escribe la IP del anfitrión.")
+        host, _, pt = txt.partition(":")
+        if not host or any(c.isspace() for c in host):
+            raise ValueError("IP no válida.")
+        if pt:
+            if not pt.isdigit() or not (1 <= int(pt) <= 65535):
+                raise ValueError("Puerto no válido.")
+            return host, int(pt)
+        return host, puerto_def
 
 
 class UnirseIP(Escena):
