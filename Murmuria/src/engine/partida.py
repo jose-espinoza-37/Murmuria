@@ -1,4 +1,3 @@
-"""Partida de Murmuria: el motor completo (reglas puras, sin pygame ni socket)."""
 import random
 import zlib
 from dataclasses import dataclass, field
@@ -574,11 +573,7 @@ class Partida:
 
     # ------------------------------------------------------------------ helpers
     def vista_minimapa(self, jugador):
-        """Lo que cada jugador puede ver del minimapa (la UI solo reproduce esto).
-        A: rumor (L), hilos de contagio y sus efectos directos.
-        B: solo confianza (T=100-L) y sus propios ajustes; sin origen ni hilos.
-        FORMATO JSON-NATIVO: nada de diccionarios con claves numéricas (JSON las convierte en texto);
-        los habitantes van como lista de registros {id, genero, V0, V1, vecinos}."""
+
         u = self.ultimo
         base = {"duracion": self.cfg["minimapa_s"], "ronda": u["ronda"],
                 "viaje": self.cfg["propagacion"]["viaje_s"]}

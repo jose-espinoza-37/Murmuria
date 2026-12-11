@@ -1,5 +1,3 @@
-"""Registro interno en texto (lo ve el desarrollador, nunca un jugador)."""
-
 class Registro:
     def __init__(self):
         self.lineas = []

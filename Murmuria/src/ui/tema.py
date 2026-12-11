@@ -1,4 +1,3 @@
-"""Constantes visuales (paleta de papel). Ver docs/ARTE.md."""
 W, H = 1280, 720
 
 TINTA = (52, 40, 34)

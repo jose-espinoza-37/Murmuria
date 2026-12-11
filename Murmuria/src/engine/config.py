@@ -1,4 +1,3 @@
-"""Carga de config.json y de los datos JSON. Sin pygame, sin socket."""
 import json
 from pathlib import Path
 

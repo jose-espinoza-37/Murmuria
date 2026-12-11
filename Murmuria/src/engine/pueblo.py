@@ -1,4 +1,3 @@
-"""Construcción del pueblo: habitantes (grafo) y negocios."""
 from .config import cargar_datos
 from .modelos import Habitante, Negocio
 

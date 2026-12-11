@@ -1,4 +1,3 @@
-"""Aplicación pygame de Murmuria (local contra bot, o en red entre dos PCs)."""
 import os
 import sys
 from pathlib import Path

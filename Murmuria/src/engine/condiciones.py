@@ -1,5 +1,3 @@
-"""Condiciones nombradas de las cartas (registro). Cada una: f(partida) -> bool."""
-
 def _npc_vivos(p):
     return [n for n in p.negocios.values() if n.rol == "NPC" and n.activo]
 

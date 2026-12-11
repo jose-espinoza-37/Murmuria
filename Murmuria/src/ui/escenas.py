@@ -1,4 +1,3 @@
-"""Escenas de la interfaz. La UI solo habla con `app.sesion` (ver sesion.py)."""
 import math
 import pygame
 from . import tema as T
@@ -7,7 +6,6 @@ from . import visuales as V
 from visual import reacciones
 
 
-# ------------------------------------------------------------------ utilidades
 def cabecera(s, app, titulo, dinero=None):
     s.blit(P.hoja(420, 50, T.CREMA, semilla=3), (14, 6))
     P.texto(s, titulo, P.fuente(34, True), T.TINTA, (34, 22))
@@ -1003,10 +1001,10 @@ class Informe(Escena):
         super().dibujar(s)
         a, inf = self.app.sesion, self.inf
         cabecera(s, self.app, "Semana %d de %d" % (inf["ronda"], a.total_rondas), inf["dinero"])
-        self.app.dibujar_marcador(s)
+        # self.app.dibujar_marcador(s)
         # personaje del jugador (columna derecha), con la expresión que toca según el marcador
-        av = self.app.avatar(a.rol)
-        av.dibujar(s, (1160, 706), 0.62)
+        # av = self.app.avatar(a.rol)
+        # av.dibujar(s, (1160, 706), 0.62)
         # hoja izquierda
         s.blit(P.hoja(500, 540, T.CREMA, semilla=21, rayas=(226, 214, 184)), (36, 80))
         x, y = 66, 104

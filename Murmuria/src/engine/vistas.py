@@ -1,4 +1,3 @@
-"""Datos que un jugador puede recibir (serializables a JSON). Los usan la partida local y el servidor."""
 from .informes import generar_informe, texto_final
 
 CAMPOS_CARTA = ("id", "nombre", "tipo", "texto", "efecto", "riesgo", "especial")

@@ -1,5 +1,3 @@
-"""Servidor autoritativo de Murmuria: aloja la Partida y le manda a cada jugador solo SU vista.
-El anfitrión también juega: se conecta a su propio servidor por 127.0.0.1 como cualquier cliente."""
 import queue
 import socket
 import threading

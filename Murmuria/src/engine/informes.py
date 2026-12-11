@@ -1,4 +1,3 @@
-"""Informes por jugador (§2.1, §16.3). Lista blanca de campos: B nunca recibe datos de A."""
 from .creencia import color
 
 CAMPOS_A = {"ronda", "marcador", "texto_apertura", "dinero", "compras_ultima", "estado", "habitantes_por_nivel",
