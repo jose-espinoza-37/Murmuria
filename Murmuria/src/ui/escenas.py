@@ -745,6 +745,237 @@ class Menu(Escena):
 
         # 4. Interfaz del menú.
         self._dibujar_interfaz(s)
+
+
+class TutorialVisual(Escena):
+    """Cinemática introductoria de tres páginas para cada jugador."""
+
+    # ---------------------------------------------------------
+    # CONFIGURACIÓN VISUAL
+    # ---------------------------------------------------------
+
+    TIEMPO_BOTON = 7.0
+
+    ANCHO_BOTON = 180
+    MARGEN_BOTON = 20
+
+    def __init__(self, app, rol):
+        super().__init__(app)
+
+        self.rol = rol
+        self.pagina = 0
+
+        # -----------------------------------------------------
+        # RUTAS
+        # -----------------------------------------------------
+
+        carpeta = (
+            self.app.visual.assets
+            / "cinematica"
+            / ("jugador_a" if rol == "A" else "jugador_b")
+        )
+
+        carpeta_audio = (
+            self.app.visual.assets
+            / "cinematica"
+            / "audio"
+        )
+
+        # -----------------------------------------------------
+        # CARGAR LAS TRES PÁGINAS
+        # -----------------------------------------------------
+
+        self.paginas = []
+
+        for i in range(1, 4):
+            ruta = carpeta / f"pagina_{i}.png"
+            imagen = self.app.visual.imagen(ruta)
+
+            if imagen is None:
+                self.paginas.append(None)
+                continue
+
+            # La imagen ocupa todo el alto disponible,
+            # conservando su proporción original.
+            ancho_original, alto_original = imagen.get_size()
+
+            escala = min(
+                T.H / alto_original,
+                T.W / ancho_original
+            )
+
+            nuevo_tam = (
+                int(ancho_original * escala),
+                int(alto_original * escala)
+            )
+
+            imagen = pygame.transform.smoothscale(
+                imagen,
+                nuevo_tam
+            )
+
+            rect = imagen.get_rect(
+                center=(T.W // 2, T.H // 2)
+            )
+
+            self.paginas.append((imagen, rect))
+
+        # -----------------------------------------------------
+        # BOTÓN SIGUIENTE
+        # -----------------------------------------------------
+
+        ruta_sig = (
+            self.app.visual.assets
+            / "cinematica"
+            / "sig.png"
+        )
+
+        self.imagen_sig = self.app.visual.imagen(ruta_sig)
+        self.rect_sig = pygame.Rect(0, 0, 0, 0)
+
+        if self.imagen_sig is not None:
+            # El botón conserva su proporción.
+            w, h = self.imagen_sig.get_size()
+
+            nuevo_ancho = self.ANCHO_BOTON
+            nuevo_alto = int(h * nuevo_ancho / w)
+
+            self.imagen_sig = pygame.transform.smoothscale(
+                self.imagen_sig,
+                (nuevo_ancho, nuevo_alto)
+            )
+
+        # -----------------------------------------------------
+        # AUDIO DE INTRODUCCIÓN
+        # -----------------------------------------------------
+
+        nombre_audio = (
+            "intro_jugador_a.mp3"
+            if rol == "A"
+            else "intro_jugador_b.mp3"
+        )
+
+        ruta_audio = carpeta_audio / nombre_audio
+
+        self.audio = None
+        self.canal_audio = None
+
+        try:
+            self.audio = pygame.mixer.Sound(str(ruta_audio))
+            self.canal_audio = self.audio.play()
+        except (pygame.error, FileNotFoundError):
+            self.audio = None
+
+        # -----------------------------------------------------
+        # CALCULAR POSICIÓN DEL BOTÓN
+        # -----------------------------------------------------
+
+        self._actualizar_posicion_boton()
+
+    def _actualizar_posicion_boton(self):
+        """Ubica SIG en la franja negra lateral."""
+
+        if self.imagen_sig is None:
+            return
+
+        pagina = self.paginas[self.pagina]
+
+        if pagina is None:
+            return
+
+        _, rect_imagen = pagina
+
+        margen_izquierdo = rect_imagen.left
+        margen_derecho = T.W - rect_imagen.right
+
+        # Se utiliza el lado que tenga más espacio.
+        if margen_derecho >= margen_izquierdo:
+            centro_x = rect_imagen.right + margen_derecho // 2
+        else:
+            centro_x = margen_izquierdo // 2
+
+        self.rect_sig = self.imagen_sig.get_rect(
+            center=(centro_x, T.H // 2)
+        )
+
+    def evento(self, e):
+        if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_ESCAPE:
+                self.app.salir = True
+
+        elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+
+            # No se puede avanzar antes de los siete segundos.
+            if self.t < self.TIEMPO_BOTON:
+                return
+
+            if self.rect_sig.collidepoint(e.pos):
+                self._siguiente()
+
+    def _siguiente(self):
+        """Avanza una página o abre la bitácora."""
+
+        if self.pagina < 2:
+            self.pagina += 1
+            self.t = 0.0
+
+            self._actualizar_posicion_boton()
+
+        else:
+            # La última página conduce a la bitácora.
+            if self.canal_audio is not None:
+                self.canal_audio.stop()
+
+            self.sig = Informe(self.app)
+
+    def dibujar(self, s):
+        # Fondo negro para las franjas laterales.
+        s.fill((0, 0, 0))
+
+        pagina = self.paginas[self.pagina]
+
+        if pagina is not None:
+            imagen, rect = pagina
+            s.blit(imagen, rect)
+        else:
+            P.texto(
+                s,
+                "No se pudo cargar esta página",
+                P.fuente(32, True),
+                (255, 255, 255),
+                (0, 320),
+                T.W,
+                centrado=True
+            )
+
+        # El botón aparece después de siete segundos.
+        if self.t >= self.TIEMPO_BOTON:
+
+            if self.imagen_sig is not None:
+                s.blit(self.imagen_sig, self.rect_sig)
+
+            else:
+                # Alternativa visual si no se encuentra el PNG.
+                pygame.draw.rect(
+                    s,
+                    (244, 197, 66),
+                    self.rect_sig,
+                    border_radius=8
+                )
+
+                P.texto(
+                    s,
+                    "SIG",
+                    P.fuente(30, True),
+                    (40, 30, 15),
+                    self.rect_sig.topleft,
+                    self.rect_sig.width,
+                    centrado=True
+                )
+
+
+
+
 # --------------------------------------------------------------------- informe
 class Informe(Escena):
     def __init__(self, app):
@@ -1716,19 +1947,26 @@ class MenuRed(Escena):
             b.dibujar(s, self.app.mouse)
 
 
-    def parsear_destino(txt, puerto_def):
-        """'192.168.1.5' o '192.168.1.5:7777' -> (ip, puerto). Lanza ValueError si no sirve."""
-        txt = txt.strip()
-        if not txt:
-            raise ValueError("Escribe la IP del anfitrión.")
-        host, _, pt = txt.partition(":")
-        if not host or any(c.isspace() for c in host):
-            raise ValueError("IP no válida.")
-        if pt:
-            if not pt.isdigit() or not (1 <= int(pt) <= 65535):
-                raise ValueError("Puerto no válido.")
-            return host, int(pt)
-        return host, puerto_def
+def parsear_destino(txt, puerto_def):
+    txt = txt.strip()
+
+    if not txt:
+        raise ValueError("Escribe la IP del anfitrión.")
+
+    host, _, pt = txt.partition(":")
+
+    if pt:
+        try:
+            puerto = int(pt)
+        except ValueError:
+            raise ValueError("Puerto no válido.")
+
+        if not 1 <= puerto <= 65535:
+            raise ValueError("Puerto no válido.")
+
+        return host, puerto
+    
+    return host, puerto_def
 
 
 class UnirseIP(Escena):
@@ -1797,7 +2035,7 @@ class Sala(Escena):
         if a is not None and a.iniciado and not self.sig:
             r = a.iniciar_ronda()
             if r == "ok":
-                self.sig = Informe(self.app)
+                self.sig = TutorialVisual(self.app, a.rol)
             elif r == "fin":
                 self.sig = Final(self.app)
 

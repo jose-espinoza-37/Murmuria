@@ -1,0 +1,6 @@
+=== MURMURIA · seed=None · B=Roque ===
+
+--- RONDA 1 ---
+Cajas: A=400 B=220 (Roque) · L̄=0.0 · S=-25.0 · D_A=0
+Ofertas A: A4(32), A1(50), A2(50)
+Ofertas B: B2(25), B1(25), B4(30)

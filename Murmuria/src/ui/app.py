@@ -6,7 +6,7 @@ import pygame
 from engine.config import cargar_config
 from . import tema as T
 from . import papel as P
-from .escenas import Menu, Informe, Sala, ErrorRed, Final, MenuRed, UnirseIP
+from .escenas import Menu, Informe, Sala, ErrorRed, Final, MenuRed, TutorialVisual, UnirseIP
 from .sesion import SesionLocal
 from visual import reacciones
 from visual.marcador import MarcadorVisual
@@ -88,7 +88,8 @@ class App:
         self.cerrar_red()
         self.sesion = SesionLocal(rol=rol, bot=self.bot, seed=self.seed)
         self.sesion.iniciar_ronda()
-        self.escena.sig = Informe(self)
+        self.escena.sig = TutorialVisual(self, rol)
+
 
     def crear_red(self, rol):
         """Anfitrión: levanta el servidor y se conecta a él por 127.0.0.1 como un cliente más."""
